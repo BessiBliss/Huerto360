@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agro Map | Huerto360 - Panel del Agricultor</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg">
+  <script src="js/transicion-animada.js"></script>
+
+  <!-- Leaflet CSS y JS para mapa interactivo de parcelas -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #173c30;
+      background: #f6f2e7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 230px;
+      flex: none;
+      padding: 25px 14px;
+      background: #103c2f;
+      color: white;
+    }
+
+    .logo {
+      margin: 0 10px 28px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .logo small {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      color: #b9d96b;
+    }
+
+    .nav {
+      display: block;
+      width: 100%;
+      margin-bottom: 5px;
+      padding: 12px;
+      border: 0;
+      border-radius: 9px;
+      text-align: left;
+      background: none;
+      color: white;
+      font-size: 14px;
+      transition: background .2s, color .2s;
+    }
+
+    .nav.active,
+    .nav:hover {
+      background: #ebca69;
+      color: #173c30;
+      font-weight: bold;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header {
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      margin: 4px 0;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+
+    p,
+    .muted {
+      color: #667a6d;
+    }
+
+    .eyebrow {
+      color: #238063;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .card,
+    .stat {
+      padding: 20px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(21, 59, 41, 0.08);
+    }
+
+    .card {
+      margin-bottom: 18px;
+    }
+
+    .stat span {
+      font-size: 13px;
+      color: #65776b;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 9px;
+      font-size: 25px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #147357;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .btn:hover {
+      filter: brightness(.93);
+    }
+
+    .btn.alt {
+      background: #e6f2e8;
+      color: #15523d;
+    }
+
+    .btn.red {
+      background: #a84941;
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6e0d8;
+      border-radius: 8px;
+      background: white;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #147357;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 4px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #173c30;
+    }
+
+    .field-error {
+      color: #a84941;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .input-error {
+      border: 2px solid #a84941 !important;
+      background-color: #fdf3f2 !important;
+    }
+
+    .notice-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .notice-box.error {
+      display: block;
+      background: #fdf2f2;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .notice-box.success {
+      display: block;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      color: #1b5e20;
+    }
+
+    .entry {
+      padding: 15px 0;
+      border-bottom: 1px solid #e9eee9;
+    }
+
+    .entry:last-child {
+      border: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #70510e;
+      background: #fff0ce;
+      font-weight: 600;
+    }
+
+    .badge.done {
+      color: #145b3f;
+      background: #dcefe1;
+    }
+
+    .empty {
+      padding: 15px;
+      border-radius: 8px;
+      background: #f4f7f2;
+    }
+
+    #message {
+      min-height: 24px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      aside {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+      }
+
+      .logo {
+        font-size: 16px;
+        white-space: nowrap;
+        margin: 10px 15px 0 4px;
+      }
+
+      .logo small {
+        display: none;
+      }
+
+      .nav {
+        width: auto;
+        white-space: nowrap;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside>
+      <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+        <img src="assets/img/logo.jpg" alt="Agro Map" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; background: #fff; padding: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.25);">
+        <div>
+          <div style="font-size: 19px; line-height: 1.1; font-weight: 800;">AGRO<span style="color: #b9d96b;">MAP</span></div>
+          <small>Panel del agricultor</small>
+        </div>
+      </div>
+
+      <nav id="menu"></nav>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">CUIDA Y ORGANIZA TUS CULTIVOS</p>
+          <h1 id="title">Resumen</h1>
+        </div>
+
+        <strong>👨🏽‍🌾 Agricultor</strong>
+      </header>
+
+      <div
+        id="message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <script src="js/huerto360-api.js"></script>
+  <script>
+    const api = (accion, datos) =>
+      apiLlamar("api/agricultor.php", accion, datos);
+
+    const today = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    let db = { plots: [], tasks: [], harvests: [] };
+
+    let page = "Resumen";
+    let editing = null;
+
+    const $ = id => document.getElementById(id);
+
+    const esc = value =>
+      String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[ch]);
+
+    const fmt = date =>
+      new Date(date + "T12:00:00").toLocaleDateString(
+        "es-MX",
+        {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }
+      );
+
+    const num = value =>
+      Number(value).toLocaleString("es-MX", {
+        maximumFractionDigits: 2
+      });
+
+    const plot = id =>
+      db.plots.find(item => item.id === String(id));
+
+    const notify = (text, type = "success") => {
+      const m = $("message");
+      if (!text) {
+        m.innerHTML = "";
+        return;
+      }
+      m.innerHTML = `<div class="notice-box ${type}">${esc(text)}</div>`;
+      setTimeout(() => { if (m) m.innerHTML = ""; }, 5000);
+    };
+
+    // Envía la acción al servidor y vuelve a pintar con los datos que devuelve la base
+    async function guardar(accion, datos, message) {
+      try {
+        db = (await api(accion, datos)).datos;
+        render();
+        if (message) notify(message, "success");
+        return true;
+      } catch (error) {
+        notify(error.message, "error");
+        return false;
+      }
+    }
+
+    function plotOptions() {
+      return db.plots.map(item => `
+        <option value="${item.id}">
+          ${esc(item.name)} · ${esc(item.crop)}
+        </option>
+      `).join("");
+    }
+
+    function plotCard(item) {
+      const latFmt = (item.lat || 20.229440).toFixed(5);
+      const lngFmt = (item.lng || -99.215500).toFixed(5);
+      return `
+        <article class="entry">
+          <div class="row">
+            <strong>🌱 ${esc(item.name)}</strong>
+
+            <span class="badge">
+              ${esc(item.stage)}
+            </span>
+          </div>
+
+          <p>
+            Cultivo: ${esc(item.crop)} · Superficie: ${num(item.area)} m²<br>
+            Siembra: ${fmt(item.sowing)}<br>
+            <span style="display:inline-block; margin-top:4px; font-size:12px; color:#1f6b43; background:#eaf5eb; padding:2px 8px; border-radius:6px;">
+              📍 Coordenadas: <b>${latFmt}, ${lngFmt}</b>
+            </span>
+          </p>
+
+          <div style="display:flex; gap:8px;">
+            <button
+              class="btn alt"
+              data-action="editPlot"
+              data-id="${item.id}"
+            >
+              ✏️ Editar parcela
+            </button>
+            <button
+              class="btn alt"
+              data-action="verEnMapa"
+              data-id="${item.id}"
+              style="color:#1f6b43; border-color:#bce3c4;"
+            >
+              🗺️ Ver en mapa
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function taskCard(item) {
+      return `
+        <article class="entry">
+          <div class="row">
+            <strong>${esc(item.name)}</strong>
+
+            <span class="badge ${item.done ? "done" : ""}">
+              ${item.done ? "Completada" : "Pendiente"}
+            </span>
+          </div>
+
+          <p>
+            📍 ${esc(plot(item.plotId)?.name || "Parcela")} ·
+            📅 ${fmt(item.date)}
+          </p>
+
+          <div class="actions">
+            <button
+              class="btn alt"
+              data-action="toggleTask"
+              data-id="${item.id}"
+            >
+              ${item.done ? "Reabrir" : "Completar"}
+            </button>
+
+            <button
+              class="btn red"
+              data-action="deleteTask"
+              data-id="${item.id}"
+            >
+              Eliminar
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const pages = [
+        "Resumen",
+        "Mis parcelas",
+        "Mapa de parcelas",
+        "Actividades",
+        "Cosechas",
+        "Reportes"
+      ];
+
+      $("menu").innerHTML = pages.map((name, i) => `
+        <button
+          class="nav ${name === page ? "active" : ""}"
+          data-page="${name}"
+        >
+          ${["⌂", "🌱", "🗺️", "☑", "🌽", "▤"][i]} ${name}
+        </button>
+      `).join("");
+
+      $("title").textContent = page;
+
+      const pending = db.tasks.filter(
+        item => !item.done
+      );
+
+      const totalKg = db.harvests.reduce(
+        (sum, item) => sum + item.kg,
+        0
+      );
+
+      let html = "";
+
+      if (page === "Resumen") {
+        html = `
+          <p>
+            Así se encuentra tu huerto hoy,
+            ${fmt(today())}.
+          </p>
+
+          <div class="stats">
+            <div class="stat">
+              <span>Parcelas</span>
+              <strong>${db.plots.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Superficie registrada</span>
+              <strong>
+                ${num(db.plots.reduce(
+                  (sum, item) => sum + item.area,
+                  0
+                ))} m²
+              </strong>
+            </div>
+
+            <div class="stat">
+              <span>Actividades pendientes</span>
+              <strong>${pending.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Cosecha acumulada</span>
+              <strong>${num(totalKg)} kg</strong>
+            </div>
+          </div>
+
+          <div class="grid">
+            <section class="card">
+              <h2>Estado de las parcelas</h2>
+
+              ${
+                db.plots.map(plotCard).join("") ||
+                `<p class="empty">
+                   No hay parcelas registradas.
+                 </p>`
+              }
+            </section>
+
+            <section class="card">
+              <h2>Próximas actividades</h2>
+
+              ${
+                [...pending]
+                  .sort(
+                    (a, b) => a.date.localeCompare(b.date)
+                  )
+                  .slice(0, 4)
+                  .map(taskCard)
+                  .join("") ||
+                `<p class="empty">
+                   No hay actividades pendientes.
+                 </p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Mapa de parcelas") {
+        html = `
+          <section class="card">
+            <div class="row" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h2>🗺️ Mapa Satelital de Parcelas</h2>
+                <p style="margin: 3px 0 0; color: #527063; font-size: 13px;">
+                  Ubicación física en tiempo real de tus parcelas de siembra y del Huerto Central.
+                </p>
+              </div>
+              <button class="btn" data-action="newPlot" style="font-size: 13px;">
+                ➕ Agregar parcela con ubicación
+              </button>
+            </div>
+
+            <div id="generalMapContainer" style="height: 520px; width: 100%; border-radius: 16px; border: 2px solid #bce3c4; margin-top: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); background:#eef4ea;"></div>
+
+            <div class="row" style="margin-top: 14px; font-size: 13px; color: #375346; gap: 20px; flex-wrap: wrap;">
+              <span>🏡 <b>Azul:</b> Huerto Central Agro Map</span>
+              <span>🟢 <b>Verdes:</b> Tus parcelas (${db.plots.length} geolocalizadas)</span>
+              <span style="color:#1f6b43;">💡 Haz clic en cualquier marcador para ver detalles del cultivo o editarlo.</span>
+            </div>
+          </section>
+        `;
+      }
+
+      if (page === "Mis parcelas") {
+        const current = plot(editing);
+
+        html = `
+          <div class="grid">
+            <section class="card">
+              <h2>Parcelas registradas</h2>
+
+              ${
+                db.plots.map(plotCard).join("") ||
+                `<p class="empty">
+                   Registra tu primera parcela.
+                 </p>`
+              }
+            </section>
+
+            <section class="card">
+              <h2>
+                ${current ? "Editar parcela" : "Nueva parcela"}
+              </h2>
+
+              <form id="plotForm" novalidate>
+                <label for="plotName">
+                  Nombre de la parcela *
+                </label>
+                <input
+                  id="plotName"
+                  name="name"
+                  maxlength="60"
+                  required
+                  placeholder="Ej. Parcela Norte, Lote 1..."
+                  value="${esc(current?.name || "")}"
+                >
+                <span id="plotNameError" class="field-error"></span>
+
+                <label for="crop">Cultivo asignado *</label>
+                <input
+                  id="crop"
+                  name="crop"
+                  maxlength="50"
+                  required
+                  placeholder="Ej. Maíz criollo, Jitomate..."
+                  value="${esc(current?.crop || "")}"
+                >
+                <span id="cropError" class="field-error"></span>
+
+                <label for="area">Superficie (m²) *</label>
+                <input
+                  id="area"
+                  name="area"
+                  type="number"
+                  min="0.1"
+                  step="0.01"
+                  required
+                  placeholder="Ej. 250"
+                  value="${current?.area || ""}"
+                >
+                <span id="areaError" class="field-error"></span>
+
+                <label for="sowing">
+                  Fecha de siembra *
+                </label>
+                <input
+                  id="sowing"
+                  name="sowing"
+                  type="date"
+                  max="${today()}"
+                  required
+                  value="${current?.sowing || today()}"
+                >
+                <span id="sowingError" class="field-error"></span>
+
+                <label for="stage">
+                  Etapa del cultivo
+                </label>
+                <select id="stage" name="stage">
+                  ${
+                    [
+                      "Siembra",
+                      "Crecimiento",
+                      "Floración",
+                      "Cosecha",
+                      "Finalizado"
+                    ].map(stage => `
+                      <option
+                        ${stage === current?.stage ? "selected" : ""}
+                      >
+                        ${stage}
+                      </option>
+                    `).join("")
+                  }
+                </select>
+
+                <!-- Ubicación geográfica en mapa -->
+                <div style="margin: 18px 0 6px;">
+                  <label style="display:block; font-weight:bold; margin-bottom:4px; color:#174d32;">
+                    📍 Ubicación exacta de la parcela en el mapa *
+                  </label>
+                  <small style="color:#527063; display:block; margin-bottom:8px;">
+                    Haz clic en el mapa para ubicar la parcela o arrastra el marcador verde.
+                  </small>
+                  <div id="parcelaMapContainer" style="height: 250px; width: 100%; border-radius: 12px; border: 2px solid #bce3c4; box-shadow: 0 4px 12px rgba(0,0,0,0.06); background:#eef4ea;"></div>
+                </div>
+
+                <div class="row" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;">
+                  <div>
+                    <label for="plotLat">Latitud *</label>
+                    <input
+                      id="plotLat"
+                      name="lat"
+                      type="number"
+                      step="0.000001"
+                      required
+                      placeholder="Ej. 20.229440"
+                      value="${current?.lat || 20.229440}"
+                    >
+                    <span id="plotLatError" class="field-error"></span>
+                  </div>
+                  <div>
+                    <label for="plotLng">Longitud *</label>
+                    <input
+                      id="plotLng"
+                      name="lng"
+                      type="number"
+                      step="0.000001"
+                      required
+                      placeholder="Ej. -99.215500"
+                      value="${current?.lng || -99.215500}"
+                    >
+                    <span id="plotLngError" class="field-error"></span>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:8px;">
+                  <button type="button" id="btnGpsParcela" class="btn" style="padding:6px 12px; font-size:12px;">
+                    📍 Mi GPS actual
+                  </button>
+                  <button type="button" id="btnCentrarHuertoParcela" class="btn alt" style="padding:6px 12px; font-size:12px;">
+                    🎯 Centrar en Huerto
+                  </button>
+                </div>
+
+                <p class="actions" style="margin-top:20px">
+                  <button class="btn" type="submit">
+                    💾 Guardar parcela
+                  </button>
+
+                  ${
+                    current
+                      ? `
+                        <button
+                          type="button"
+                          class="btn alt"
+                          data-action="newPlot"
+                        >
+                          Cancelar edición
+                        </button>
+                      `
+                      : ""
+                  }
+                </p>
+              </form>
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Actividades") {
+        html = `
+          <div class="grid">
+            <section class="card">
+              <h2>Programar actividad</h2>
+
+              <form id="taskForm" novalidate>
+                <label for="taskName">Actividad / Labor agrícola *</label>
+                <input
+                  id="taskName"
+                  name="name"
+                  required
+                  maxlength="120"
+                  placeholder="Ej. Revisar sistema de riego por goteo"
+                >
+                <span id="taskNameError" class="field-error"></span>
+
+                <label for="taskPlot">Parcela correspondiente *</label>
+                <select
+                  id="taskPlot"
+                  name="plotId"
+                  required
+                >
+                  <option value="" disabled selected>Selecciona una parcela</option>
+                  ${plotOptions()}
+                </select>
+                <span id="taskPlotError" class="field-error"></span>
+
+                <label for="taskDate">Fecha programada *</label>
+                <input
+                  id="taskDate"
+                  name="date"
+                  type="date"
+                  required
+                  value="${today()}"
+                >
+                <span id="taskDateError" class="field-error"></span>
+
+                <p style="margin-top:16px">
+                  <button
+                    class="btn"
+                    type="submit"
+                    ${db.plots.length ? "" : "disabled"}
+                  >
+                    ➕ Agregar actividad
+                  </button>
+                </p>
+              </form>
+            </section>
+
+            <section class="card">
+              <h2>Listado de actividades</h2>
+
+              ${
+                [...db.tasks]
+                  .sort(
+                    (a, b) =>
+                      Number(a.done) - Number(b.done) ||
+                      a.date.localeCompare(b.date)
+                  )
+                  .map(taskCard)
+                  .join("") ||
+                `<p class="empty">
+                   No hay actividades registradas.
+                 </p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Cosechas") {
+        html = `
+          <div class="grid">
+            <section class="card">
+              <h2>Registrar cosecha</h2>
+
+              <form id="harvestForm" novalidate>
+                <label for="harvestPlot">
+                  Parcela de origen *
+                </label>
+                <select
+                  id="harvestPlot"
+                  name="plotId"
+                  required
+                >
+                  <option value="" disabled selected>Selecciona una parcela</option>
+                  ${plotOptions()}
+                </select>
+                <span id="harvestPlotError" class="field-error"></span>
+
+                <label for="kg">Cantidad recolectada (kg) *</label>
+                <input
+                  id="kg"
+                  name="kg"
+                  type="number"
+                  min="0.1"
+                  step="0.01"
+                  required
+                  placeholder="Ej. 45.5"
+                >
+                <span id="kgError" class="field-error"></span>
+
+                <label for="harvestDate">
+                  Fecha de cosecha *
+                </label>
+                <input
+                  id="harvestDate"
+                  name="date"
+                  type="date"
+                  max="${today()}"
+                  required
+                  value="${today()}"
+                >
+                <span id="harvestDateError" class="field-error"></span>
+
+                <label for="notes">Observaciones (opcional)</label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  maxlength="300"
+                  placeholder="Calidad del fruto, lote o notas de recolección"
+                ></textarea>
+
+                <p style="margin-top:16px">
+                  <button
+                    class="btn"
+                    type="submit"
+                    ${db.plots.length ? "" : "disabled"}
+                  >
+                    🌽 Guardar cosecha
+                  </button>
+                </p>
+              </form>
+            </section>
+
+            <section class="card">
+              <h2>Historial de cosechas</h2>
+
+              ${
+                [...db.harvests]
+                  .reverse()
+                  .map(item => `
+                    <article class="entry">
+                      <div class="row">
+                        <strong>${esc(item.crop)}</strong>
+
+                        <span class="badge done">
+                          ${num(item.kg)} kg
+                        </span>
+                      </div>
+
+                      <p>
+                        📍 ${esc(item.plotName)} ·
+                        📅 ${fmt(item.date)}
+                      </p>
+
+                      ${
+                        item.notes
+                          ? `<p class="muted">
+                               Observaciones: ${esc(item.notes)}
+                             </p>`
+                          : ""
+                      }
+                    </article>
+                  `)
+                  .join("") ||
+                `<p class="empty">
+                   Aún no hay cosechas registradas.
+                 </p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Reportes") {
+        const crops = [
+          ...new Set(
+            db.harvests.map(item => item.crop)
+          )
+        ];
+
+        html = `
+          <section class="card">
+            <h2>Producción acumulada por cultivo</h2>
+
+            ${
+              crops.map(crop => `
+                <div class="entry row">
+                  <strong>${esc(crop)}</strong>
+
+                  <b>
+                    ${num(
+                      db.harvests
+                        .filter(item => item.crop === crop)
+                        .reduce(
+                          (sum, item) => sum + item.kg,
+                          0
+                        )
+                    )} kg
+                  </b>
+                </div>
+              `).join("") ||
+              `<p class="empty">
+                 Registra cosechas para ver tu producción.
+               </p>`
+            }
+
+            <p style="margin-top:18px">
+              <b>Total acumulado: ${num(totalKg)} kg</b>
+            </p>
+
+            <p>
+              Actividades completadas:
+              ${db.tasks.filter(item => item.done).length}
+              de ${db.tasks.length}
+            </p>
+          </section>
+        `;
+      }
+
+      $("content").innerHTML = html;
+
+      setTimeout(() => {
+        if (page === "Mis parcelas") {
+          initParcelaMap(plot(editing));
+        } else if (page === "Mapa de parcelas") {
+          initGeneralMap();
+        }
+      }, 60);
+    }
+
+    let parcelaMapInstance = null;
+    let parcelaMarker = null;
+    let generalMapInstance = null;
+
+    window.editarParcelaId = function (id) {
+      editing = id;
+      page = "Mis parcelas";
+      render();
+    };
+
+    function initParcelaMap(current) {
+      const container = $("parcelaMapContainer");
+      if (!container) return;
+
+      if (parcelaMapInstance) {
+        try { parcelaMapInstance.remove(); } catch(e) {}
+        parcelaMapInstance = null;
+      }
+
+      const defaultLat = current?.lat || 20.229440;
+      const defaultLng = current?.lng || -99.215500;
+
+      parcelaMapInstance = L.map("parcelaMapContainer").setView([defaultLat, defaultLng], 15);
+
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "© OpenStreetMap contributors | Agro Map"
+      }).addTo(parcelaMapInstance);
+
+      parcelaMarker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(parcelaMapInstance);
+      parcelaMarker.bindPopup("<b>Ubicación de la parcela</b><br>Arrastra este marcador o haz clic en el mapa.").openPopup();
+
+      const actualizarInputs = (lat, lng) => {
+        if ($("plotLat")) $("plotLat").value = lat.toFixed(6);
+        if ($("plotLng")) $("plotLng").value = lng.toFixed(6);
+      };
+
+      parcelaMarker.on("dragend", (e) => {
+        const pos = e.target.getLatLng();
+        actualizarInputs(pos.lat, pos.lng);
+      });
+
+      parcelaMapInstance.on("click", (e) => {
+        const { lat, lng } = e.latlng;
+        parcelaMarker.setLatLng([lat, lng]);
+        actualizarInputs(lat, lng);
+        parcelaMarker.openPopup();
+      });
+
+      $("btnGpsParcela")?.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          alert("Tu navegador no soporta geolocalización.");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            parcelaMarker.setLatLng([latitude, longitude]);
+            parcelaMapInstance.flyTo([latitude, longitude], 17);
+            actualizarInputs(latitude, longitude);
+          },
+          () => {
+            alert("No se pudo obtener tu ubicación GPS.");
+          }
+        );
+      });
+
+      $("btnCentrarHuertoParcela")?.addEventListener("click", () => {
+        parcelaMarker.setLatLng([20.229440, -99.215500]);
+        parcelaMapInstance.flyTo([20.229440, -99.215500], 16);
+        actualizarInputs(20.229440, -99.215500);
+      });
+    }
+
+    function initGeneralMap() {
+      const container = $("generalMapContainer");
+      if (!container) return;
+
+      if (generalMapInstance) {
+        try { generalMapInstance.remove(); } catch(e) {}
+        generalMapInstance = null;
+      }
+
+      generalMapInstance = L.map("generalMapContainer").setView([20.229440, -99.215500], 14);
+
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "© OpenStreetMap contributors | Agro Map"
+      }).addTo(generalMapInstance);
+
+      // Marcador central del Huerto
+      L.marker([20.229440, -99.215500])
+        .addTo(generalMapInstance)
+        .bindPopup("<div style='font-family:sans-serif;'><strong>🏡 Huerto Central Agro Map</strong><br><small>Valle del Mezquital, Hidalgo</small></div>");
+
+      const group = [[20.229440, -99.215500]];
+
+      db.plots.forEach((p) => {
+        const lat = p.lat || 20.229440;
+        const lng = p.lng || -99.215500;
+        group.push([lat, lng]);
+
+        const marker = L.circleMarker([lat, lng], {
+          radius: 11,
+          fillColor: "#1f6b43",
+          color: "#ffffff",
+          weight: 3,
+          opacity: 1,
+          fillOpacity: 0.9
+        }).addTo(generalMapInstance);
+
+        marker.bindPopup(`
+          <div style="font-family:sans-serif; min-width:180px;">
+            <strong style="color:#103c2f; font-size:14px;">🌱 ${esc(p.name)}</strong><br>
+            <span>Cultivo: <b>${esc(p.crop)}</b></span><br>
+            <span>Superficie: <b>${p.area} m²</b></span><br>
+            <span>Etapa: <b style="color:#1f6b43;">${esc(p.stage)}</b></span><br>
+            <small style="color:#556; display:block; margin-top:2px;">📍 ${lat.toFixed(5)}, ${lng.toFixed(5)}</small>
+            <button class="btn alt" style="margin-top:8px; font-size:11px; padding:4px 10px; width:100%;" onclick="window.editarParcelaId('${p.id}')">✏️ Editar parcela</button>
+          </div>
+        `);
+      });
+
+      if (group.length > 1) {
+        generalMapInstance.fitBounds(group, { padding: [35, 35] });
+      }
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest(
+        "[data-page], [data-action]"
+      );
+
+      if (!button) return;
+
+      if (button.dataset.page) {
+        page = button.dataset.page;
+        editing = null;
+        notify("");
+        render();
+        return;
+      }
+
+      const action = button.dataset.action;
+
+      if (action === "editPlot") {
+        editing = button.dataset.id;
+        page = "Mis parcelas";
+        render();
+        return;
+      }
+
+      if (action === "verEnMapa") {
+        const targetId = button.dataset.id;
+        page = "Mapa de parcelas";
+        render();
+        setTimeout(() => {
+          const targetPlot = plot(targetId);
+          if (targetPlot && generalMapInstance) {
+            generalMapInstance.flyTo([targetPlot.lat || 20.229440, targetPlot.lng || -99.215500], 17);
+          }
+        }, 150);
+        return;
+      }
+
+      if (action === "newPlot") {
+        editing = null;
+        page = "Mis parcelas";
+        render();
+        return;
+      }
+
+      const task = db.tasks.find(
+        item => item.id === button.dataset.id
+      );
+
+      if (!task) return;
+
+      if (action === "toggleTask") {
+        guardar(
+          "alternar_tarea",
+          { id: task.id },
+          "Actividad actualizada correctamente."
+        );
+      }
+
+      if (action === "deleteTask") {
+        if (!confirm("¿Eliminar esta actividad?")) {
+          return;
+        }
+
+        guardar(
+          "eliminar_tarea",
+          { id: task.id },
+          "Actividad eliminada."
+        );
+      }
+    });
+
+    // =====================================================================
+    // VALIDACIÓN RIGUROSA DE FORMULARIOS DEL AGRICULTOR
+    // =====================================================================
+    document.addEventListener("submit", async event => {
+      if (
+        ![
+          "plotForm",
+          "taskForm",
+          "harvestForm"
+        ].includes(event.target.id)
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const values = Object.fromEntries(
+        new FormData(event.target)
+      );
+
+      // Formulario de Parcela
+      if (event.target.id === "plotForm") {
+        const nameVal = values.name.trim();
+        const cropVal = values.crop.trim();
+        const areaVal = Number(values.area);
+        const sowingVal = values.sowing;
+
+        let valid = true;
+
+        if (nameVal.length < 2) {
+          $("plotNameError").textContent = "Ingresa un nombre para la parcela (mínimo 2 letras).";
+          $("plotName").classList.add("input-error");
+          valid = false;
+        } else {
+          $("plotNameError").textContent = "";
+          $("plotName").classList.remove("input-error");
+        }
+
+        if (cropVal.length < 2) {
+          $("cropError").textContent = "Especifica el cultivo (mínimo 2 letras).";
+          $("crop").classList.add("input-error");
+          valid = false;
+        } else {
+          $("cropError").textContent = "";
+          $("crop").classList.remove("input-error");
+        }
+
+        if (!Number.isFinite(areaVal) || areaVal <= 0) {
+          $("areaError").textContent = "La superficie debe ser un número mayor a 0 m².";
+          $("area").classList.add("input-error");
+          valid = false;
+        } else {
+          $("areaError").textContent = "";
+          $("area").classList.remove("input-error");
+        }
+
+        if (!sowingVal || sowingVal > today()) {
+          $("sowingError").textContent = "La fecha de siembra no puede ser una fecha futura.";
+          $("sowing").classList.add("input-error");
+          valid = false;
+        } else {
+          $("sowingError").textContent = "";
+          $("sowing").classList.remove("input-error");
+        }
+
+        const latVal = Number(values.lat);
+        const lngVal = Number(values.lng);
+
+        if (!Number.isFinite(latVal) || latVal < -90 || latVal > 90) {
+          $("plotLatError").textContent = "Ingresa una latitud válida (-90 a 90).";
+          $("plotLat").classList.add("input-error");
+          valid = false;
+        } else {
+          $("plotLatError").textContent = "";
+          $("plotLat").classList.remove("input-error");
+        }
+
+        if (!Number.isFinite(lngVal) || lngVal < -180 || lngVal > 180) {
+          $("plotLngError").textContent = "Ingresa una longitud válida (-180 a 180).";
+          $("plotLng").classList.add("input-error");
+          valid = false;
+        } else {
+          $("plotLngError").textContent = "";
+          $("plotLng").classList.remove("input-error");
+        }
+
+        if (!valid) {
+          notify("Revisa los campos señalados en rojo.", "error");
+          return;
+        }
+
+        const current = plot(editing);
+        const previous = editing;
+        editing = null;
+
+        const ok = await guardar(
+          "guardar_parcela",
+          {
+            id: current?.id || null,
+            name: nameVal,
+            crop: cropVal,
+            area: areaVal,
+            sowing: sowingVal,
+            stage: values.stage,
+            lat: latVal,
+            lng: lngVal
+          },
+          "✓ Parcela guardada exitosamente con su ubicación en el mapa."
+        );
+
+        if (!ok) editing = previous;
+        return;
+      }
+
+      // Formulario de Actividad
+      if (event.target.id === "taskForm") {
+        const nameVal = values.name.trim();
+        const plotIdVal = values.plotId;
+        const dateVal = values.date;
+
+        let valid = true;
+
+        if (nameVal.length < 3) {
+          $("taskNameError").textContent = "Escribe una descripción clara de la actividad (mínimo 3 letras).";
+          $("taskName").classList.add("input-error");
+          valid = false;
+        } else {
+          $("taskNameError").textContent = "";
+          $("taskName").classList.remove("input-error");
+        }
+
+        if (!plotIdVal || !plot(plotIdVal)) {
+          $("taskPlotError").textContent = "Debes seleccionar una parcela registrada.";
+          $("taskPlot").classList.add("input-error");
+          valid = false;
+        } else {
+          $("taskPlotError").textContent = "";
+          $("taskPlot").classList.remove("input-error");
+        }
+
+        if (!dateVal) {
+          $("taskDateError").textContent = "Selecciona una fecha válida.";
+          $("taskDate").classList.add("input-error");
+          valid = false;
+        } else {
+          $("taskDateError").textContent = "";
+          $("taskDate").classList.remove("input-error");
+        }
+
+        if (!valid) {
+          notify("Completa los datos de la actividad requeridos.", "error");
+          return;
+        }
+
+        await guardar(
+          "guardar_tarea",
+          {
+            name: nameVal,
+            plotId: plotIdVal,
+            date: dateVal
+          },
+          "✓ Actividad programada correctamente."
+        );
+        return;
+      }
+
+      // Formulario de Cosecha
+      if (event.target.id === "harvestForm") {
+        const plotIdVal = values.plotId;
+        const current = plot(plotIdVal);
+        const kgVal = Number(values.kg);
+        const dateVal = values.date;
+
+        let valid = true;
+
+        if (!plotIdVal || !current) {
+          $("harvestPlotError").textContent = "Debes seleccionar una parcela.";
+          $("harvestPlot").classList.add("input-error");
+          valid = false;
+        } else {
+          $("harvestPlotError").textContent = "";
+          $("harvestPlot").classList.remove("input-error");
+        }
+
+        if (!Number.isFinite(kgVal) || kgVal <= 0) {
+          $("kgError").textContent = "La cantidad en kg debe ser mayor a 0.";
+          $("kg").classList.add("input-error");
+          valid = false;
+        } else {
+          $("kgError").textContent = "";
+          $("kg").classList.remove("input-error");
+        }
+
+        if (!dateVal || dateVal > today() || (current && dateVal < current.sowing)) {
+          $("harvestDateError").textContent = current
+            ? `La fecha debe estar entre la siembra (${fmt(current.sowing)}) y hoy.`
+            : "Fecha no válida.";
+          $("harvestDate").classList.add("input-error");
+          valid = false;
+        } else {
+          $("harvestDateError").textContent = "";
+          $("harvestDate").classList.remove("input-error");
+        }
+
+        if (!valid) {
+          notify("Verifica los datos de la cosecha.", "error");
+          return;
+        }
+
+        await guardar(
+          "guardar_cosecha",
+          {
+            plotId: current.id,
+            kg: kgVal,
+            date: dateVal,
+            notes: (values.notes || "").trim()
+          },
+          "✓ Cosecha registrada exitosamente."
+        );
+      }
+    });
+
+    // Limpieza de errores en tiempo real
+    document.addEventListener("input", e => {
+      if (e.target.classList.contains("input-error")) {
+        e.target.classList.remove("input-error");
+      }
+    });
+
+    agregarBotonSalir();
+
+    (async () => {
+      try {
+        db = (await api("cargar")).datos;
+      } catch (error) {
+        notify(error.message, "error");
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

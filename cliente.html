@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agro Map | Huerto360 - Panel del Cliente</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg">
+  <script src="js/transicion-animada.js"></script>
+
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #173c30;
+      background: #f6f2e7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 230px;
+      flex: none;
+      padding: 25px 14px;
+      background: #103c2f;
+      color: white;
+    }
+
+    .logo {
+      margin: 0 10px 28px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .logo small {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      color: #b9d96b;
+    }
+
+    .nav {
+      display: block;
+      width: 100%;
+      margin-bottom: 5px;
+      padding: 12px;
+      border: 0;
+      border-radius: 9px;
+      text-align: left;
+      background: none;
+      color: white;
+      font-size: 14px;
+      transition: background .2s, color .2s;
+    }
+
+    .nav.active,
+    .nav:hover {
+      background: #ebca69;
+      color: #173c30;
+      font-weight: bold;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header {
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      margin: 4px 0;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+
+    p,
+    .muted {
+      color: #667a6d;
+    }
+
+    .eyebrow {
+      color: #238063;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .catalog {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 15px;
+    }
+
+    .card {
+      padding: 20px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(21, 59, 41, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .produce {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .price {
+      display: block;
+      margin: 8px 0 14px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #147357;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #147357;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      filter: brightness(.93);
+    }
+
+    .btn.alt {
+      background: #e6f2e8;
+      color: #15523d;
+    }
+
+    .btn.red {
+      background: #a84941;
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6e0d8;
+      border-radius: 8px;
+      background: white;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: 2px solid #147357;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 4px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #173c30;
+    }
+
+    .field-error {
+      color: #a84941;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .input-error {
+      border: 2px solid #a84941 !important;
+      background-color: #fdf3f2 !important;
+    }
+
+    .notice-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .notice-box.error {
+      display: block;
+      background: #fdf2f2;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .notice-box.success {
+      display: block;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      color: #1b5e20;
+    }
+
+    .search {
+      max-width: 300px;
+    }
+
+    .entry {
+      padding: 15px 0;
+      border-bottom: 1px solid #e9eee9;
+    }
+
+    .entry:last-child {
+      border: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #70510e;
+      background: #fff0ce;
+      font-weight: 600;
+    }
+
+    .badge.cancelled {
+      color: #913d36;
+      background: #fae3e0;
+    }
+
+    .empty {
+      padding: 15px;
+      border-radius: 8px;
+      background: #f4f7f2;
+    }
+
+    #message {
+      min-height: 24px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      aside {
+        width: 100%;
+        display: flex;
+        overflow-x: auto;
+        padding: 10px;
+      }
+
+      .logo {
+        font-size: 16px;
+        white-space: nowrap;
+        margin: 10px 15px 0 4px;
+      }
+
+      .logo small {
+        display: none;
+      }
+
+      .nav {
+        width: auto;
+        white-space: nowrap;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .catalog {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 430px) {
+      .catalog {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Pestaña flotante grande al agregar al carrito o comprar -->
+  <div id="cartToast" style="
+    display: none;
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 999999;
+    max-width: 440px;
+    width: calc(100vw - 48px);
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 16px 45px rgba(16,60,47,0.22), 0 0 0 1px rgba(31,107,67,0.15);
+    border-left: 6px solid #1f6b43;
+    padding: 18px 22px;
+    transform: translateY(-30px);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  ">
+    <div style="display: flex; align-items: flex-start; gap: 14px;">
+      <div style="font-size: 34px; line-height: 1; background: #e9f4e9; padding: 10px; border-radius: 14px; border: 1px solid #d2ebd9;">
+        🧺
+      </div>
+      <div style="flex: 1;">
+        <h3 id="toastTitle" style="margin: 0 0 4px; font-size: 17px; font-weight: 800; color: #174d32;">
+          ¡Has agregado esto a tu carrito!
+        </h3>
+        <p id="toastDesc" style="margin: 0 0 8px; font-size: 14px; color: #20352a; line-height: 1.4;">
+          Producto añadido exitosamente.
+        </p>
+        <div id="toastSummary" style="font-size: 13px; color: #2b573f; background: #f4f8f3; padding: 6px 12px; border-radius: 8px; display: inline-block; margin-bottom: 12px; border: 1px solid #ddecde;">
+          🛒 Carrito actualizado
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btnToastIrCarrito" class="btn" style="padding: 8px 16px; font-size: 13px; font-weight: bold;">
+            Ver mi carrito 🛒
+          </button>
+          <button type="button" id="btnToastCerrar" class="btn alt" style="padding: 8px 14px; font-size: 13px;">
+            Seguir comprando
+          </button>
+        </div>
+      </div>
+      <button type="button" id="btnToastX" style="background: none; border: none; font-size: 22px; color: #889; cursor: pointer; padding: 0 4px; line-height: 1;">&times;</button>
+    </div>
+  </div>
+
+  <!-- Diálogo modal para Ticket de Compra y Notificación de Correo -->
+  <dialog id="ticketModal" style="border: none; border-radius: 20px; padding: 0; max-width: 620px; width: 92vw; box-shadow: 0 25px 80px rgba(0,0,0,0.35); background: #ffffff;">
+    <div style="background: #103c2f; color: #fff; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <img src="assets/img/logo.jpg" alt="Logo" style="width: 38px; height: 38px; border-radius: 50%; background: #fff; padding: 2px;">
+        <div>
+          <h2 style="margin: 0; font-size: 18px; color: #fff;">¡Compra confirmada con éxito!</h2>
+          <small style="color: #b9d96b; font-size: 12px;">Comprobante de compra oficial Agro Map</small>
+        </div>
+      </div>
+      <button type="button" id="btnCerrarModalTicket" style="background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 20px; border-radius: 50%; width: 32px; height: 32px; cursor: pointer;">&times;</button>
+    </div>
+
+    <div style="padding: 20px 24px;">
+      <div style="display: flex; align-items: center; gap: 12px; background: #eaf6ec; border: 1px solid #bce3c4; padding: 12px 16px; border-radius: 12px; margin-bottom: 18px;">
+        <span style="font-size: 24px;">📧</span>
+        <div style="font-size: 13px; color: #175432; line-height: 1.4;">
+          <b>¡Ticket enviado a tu correo!</b><br>
+          Se envió una copia digital detallada al correo con el que te registraste: <b id="ticketCorreoDisplay">tu correo</b>.
+        </div>
+      </div>
+
+      <div id="ticketContainer" style="max-height: 380px; overflow-y: auto; border: 1px solid #e2ece3; border-radius: 10px; padding: 12px;"></div>
+
+      <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 18px;">
+        <button type="button" id="btnImprimirTicket" class="btn" style="background: #1f6b43;">
+          🖨️ Imprimir / Guardar Ticket
+        </button>
+        <button type="button" id="btnAceptarTicket" class="btn alt">
+          Aceptar y continuar
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="app">
+    <aside>
+      <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+        <img src="assets/img/logo.jpg" alt="Agro Map" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; background: #fff; padding: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.25);">
+        <div>
+          <div style="font-size: 19px; line-height: 1.1; font-weight: 800;">AGRO<span style="color: #b9d96b;">MAP</span></div>
+          <small>Panel del cliente</small>
+        </div>
+      </div>
+
+      <nav id="menu"></nav>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">DEL HUERTO A TU MESA</p>
+          <h1 id="title">Catálogo</h1>
+        </div>
+
+        <strong id="user">🛍️ Cliente</strong>
+      </header>
+
+      <div
+        id="message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <script src="js/huerto360-api.js"></script>
+  <script>
+    const api = (accion, datos) =>
+      apiLlamar("api/cliente.php", accion, datos);
+
+    let db = {
+      profile: { name: "", phone: "", address: "" },
+      products: [],
+      cart: [],
+      orders: []
+    };
+
+    let page = "Catálogo";
+
+    const $ = id => document.getElementById(id);
+
+    const esc = value =>
+      String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[ch]);
+
+    const money = cents =>
+      (cents / 100).toLocaleString("es-MX", {
+        style: "currency",
+        currency: "MXN"
+      });
+
+    const dateText = date =>
+      new Date(date).toLocaleString("es-MX", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+    const product = id =>
+      db.products.find(item => item.id === id);
+
+    const total = () =>
+      db.cart.reduce(
+        (sum, item) =>
+          sum + product(item.id).price * item.quantity,
+        0
+      );
+
+    const notify = (text, type = "success") => {
+      const m = $("message");
+      if (!text) {
+        m.innerHTML = "";
+        return;
+      }
+      m.innerHTML = `<div class="notice-box ${type}">${esc(text)}</div>`;
+      setTimeout(() => { if (m) m.innerHTML = ""; }, 5000);
+    };
+
+    let toastTimeout = null;
+
+    // Pestaña flotante grande al agregar productos al carrito o al comprar
+    function mostrarPestanitaCarrito(prod, accion = "agregado") {
+      const toast = $("cartToast");
+      const title = $("toastTitle");
+      const desc = $("toastDesc");
+      const summary = $("toastSummary");
+      if (!toast) return;
+
+      if (accion === "agregado") {
+        title.innerHTML = `¡Has agregado esto a tu carrito! ✨`;
+        desc.innerHTML = `Añadiste <b>1 kg de ${esc(prod.name)}</b> a tu orden.`;
+      } else if (accion === "compra") {
+        title.innerHTML = `¡Compra realizada exitosamente! 🎉`;
+        desc.innerHTML = `Se ha generado tu orden de compra y el ticket fue enviado a tu correo.`;
+      }
+
+      const totalKg = db.cart.reduce((sum, it) => sum + it.quantity, 0);
+      summary.innerHTML = `🛒 Carrito: <b>${totalKg} kg acumulados</b> • Subtotal: <b>${money(total())}</b>`;
+
+      toast.style.display = "block";
+      requestAnimationFrame(() => {
+        toast.style.transform = "translateY(0)";
+        toast.style.opacity = "1";
+      });
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(cerrarPestanitaCarrito, 6500);
+    }
+
+    function cerrarPestanitaCarrito() {
+      const toast = $("cartToast");
+      if (!toast) return;
+      toast.style.transform = "translateY(-30px)";
+      toast.style.opacity = "0";
+      setTimeout(() => { toast.style.display = "none"; }, 350);
+    }
+
+    // Modal de Ticket de Compra Oficial
+    function mostrarTicketModal(ticket) {
+      if (!ticket) return;
+      const modal = $("ticketModal");
+      const correoDisp = $("ticketCorreoDisplay");
+      const container = $("ticketContainer");
+      if (!modal) return;
+
+      if (correoDisp) {
+        correoDisp.textContent = ticket.correo || "tu correo de registro";
+      }
+
+      if (container) {
+        container.innerHTML = ticket.html || `
+          <div style="padding:15px; text-align:center;">
+            <h3>Ticket #${ticket.numero}</h3>
+            <p>Total: <b>${ticket.totalFmt}</b></p>
+          </div>
+        `;
+      }
+
+      if (typeof modal.showModal === "function") {
+        modal.showModal();
+      } else {
+        modal.setAttribute("open", "true");
+      }
+    }
+
+    async function guardar(accion, datos, message, antes) {
+      try {
+        const respuesta = await api(accion, datos);
+        db = respuesta.datos;
+        if (antes) antes();
+        render();
+        if (message) notify(message, "success");
+        return respuesta;
+      } catch (error) {
+        notify(error.message, "error");
+        return null;
+      }
+    }
+
+    function catalog(query = "") {
+      return db.products
+        .filter(item =>
+          item.name
+            .toLocaleLowerCase()
+            .includes(query.toLocaleLowerCase())
+        )
+        .map(item => `
+          <article class="card">
+            <div class="produce" aria-hidden="true">
+              ${item.icon}
+            </div>
+
+            <h2>${esc(item.name)}</h2>
+
+            <span class="muted">
+              Disponible: ${item.stock} kg
+            </span>
+
+            <span class="price">
+              ${money(item.price)} / kg
+            </span>
+
+            <button
+              class="btn"
+              data-action="add"
+              data-id="${item.id}"
+              ${item.stock === 0 ? "disabled" : ""}
+            >
+              🛒 Agregar 1 kg
+            </button>
+          </article>
+        `)
+        .join("") ||
+        `<p class="empty">
+           No hay productos que coincidan.
+         </p>`;
+    }
+
+    function render() {
+      const pages = [
+        "Catálogo",
+        "Mi carrito",
+        "Mis pedidos",
+        "Mis datos"
+      ];
+
+      const kilos = db.cart.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+      );
+
+      $("menu").innerHTML = pages
+        .map((name, i) => `
+          <button
+            class="nav ${name === page ? "active" : ""}"
+            data-page="${name}"
+          >
+            ${["🥬", "🛒", "📦", "👤"][i]}
+            ${name}
+            ${name === "Mi carrito" ? ` (${kilos} kg)` : ""}
+          </button>
+        `)
+        .join("");
+
+      $("title").textContent = page;
+
+      $("user").textContent =
+        "🛍️ " + (db.profile.name || "Cliente");
+
+      let html = "";
+
+      if (page === "Catálogo") {
+        html = `
+          <div class="row">
+            <p>Elige productos frescos para tu pedido.</p>
+
+            <input
+              id="search"
+              class="search"
+              placeholder="Buscar producto..."
+              aria-label="Buscar producto"
+            >
+          </div>
+
+          <div id="catalog" class="catalog">
+            ${catalog()}
+          </div>
+        `;
+      }
+
+      if (page === "Mi carrito") {
+        html = db.cart.length
+          ? `
+            <div class="grid">
+              <section class="card">
+                <h2>Productos seleccionados</h2>
+
+                ${db.cart.map(item => {
+                  const p = product(item.id);
+
+                  return `
+                    <div class="entry">
+                      <div class="row">
+                        <strong>
+                          ${p.icon} ${esc(p.name)}
+                        </strong>
+
+                        <b>
+                          ${money(p.price * item.quantity)}
+                        </b>
+                      </div>
+
+                      <p class="muted">
+                        ${money(p.price)} / kg
+                      </p>
+
+                      <div class="actions">
+                        <button
+                          class="btn alt"
+                          data-action="minus"
+                          data-id="${item.id}"
+                          aria-label="Restar un kilo de ${esc(p.name)}"
+                        >
+                          −
+                        </button>
+
+                        <b>${item.quantity} kg</b>
+
+                        <button
+                          class="btn alt"
+                          data-action="add"
+                          data-id="${item.id}"
+                          aria-label="Sumar un kilo de ${esc(p.name)}"
+                        >
+                          +
+                        </button>
+
+                        <button
+                          class="btn red"
+                          data-action="remove"
+                          data-id="${item.id}"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+
+                <p class="row" style="margin-top:16px; font-size:16px">
+                  <strong>Total a pagar:</strong>
+                  <strong style="color:#147357">${money(total())}</strong>
+                </p>
+              </section>
+
+              <section class="card">
+                <h2>Datos de entrega</h2>
+
+                <form id="checkout" novalidate>
+                  <label for="checkoutName">Nombre completo *</label>
+                  <input
+                    id="checkoutName"
+                    name="name"
+                    value="${esc(db.profile.name)}"
+                    required
+                    minlength="3"
+                    maxlength="80"
+                    placeholder="Ej. Juan Pérez González"
+                  >
+                  <span id="checkoutNameError" class="field-error"></span>
+
+                  <label for="checkoutPhone">
+                    Teléfono celular (10 dígitos) *
+                  </label>
+                  <input
+                    id="checkoutPhone"
+                    name="phone"
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="Ej. 7721234567"
+                    value="${esc(db.profile.phone)}"
+                    required
+                  >
+                  <span id="checkoutPhoneError" class="field-error"></span>
+
+                  <label for="checkoutAddress">
+                    Dirección completa de entrega *
+                  </label>
+                  <textarea
+                    id="checkoutAddress"
+                    name="address"
+                    required
+                    minlength="5"
+                    maxlength="300"
+                    placeholder="Calle, número, colonia, localidad y referencias"
+                  >${esc(db.profile.address)}</textarea>
+                  <span id="checkoutAddressError" class="field-error"></span>
+
+                  <p class="muted" style="font-size:12px; margin-top:12px">
+                    ℹ️ Pago contra entrega. No se requiere tarjeta bancaria en esta plataforma.
+                  </p>
+
+                  <button class="btn" type="submit" style="margin-top:8px">
+                    ✓ Confirmar y Realizar Pedido
+                  </button>
+                </form>
+              </section>
+            </div>
+          `
+          : `
+            <div class="card">
+              <h2>Tu carrito está vacío</h2>
+              <p>Agrega productos frescos desde el catálogo.</p>
+
+              <button class="btn" data-page="Catálogo">
+                Ver catálogo de productos
+              </button>
+            </div>
+          `;
+      }
+
+      if (page === "Mis pedidos") {
+        html = `
+          <div class="card">
+            <h2>Historial de pedidos</h2>
+
+            ${
+              [...db.orders]
+                .reverse()
+                .map(order => `
+                  <article class="entry">
+                    <div class="row">
+                      <strong>
+                        Pedido #${order.number}
+                      </strong>
+
+                      <span
+                        class="badge ${
+                          order.status === "Cancelado"
+                            ? "cancelled"
+                            : ""
+                        }"
+                      >
+                        ${order.status}
+                      </span>
+                    </div>
+
+                    <p class="muted">
+                      Fecha: ${dateText(order.createdAt)}
+                    </p>
+
+                    ${order.items.map(item => `
+                      <p style="margin:2px 0;">
+                        • ${esc(item.name)} ·
+                        ${item.quantity} kg ·
+                        ${money(item.price * item.quantity)}
+                      </p>
+                    `).join("")}
+
+                    <p style="margin:8px 0 4px">
+                      <b>Total: ${money(order.total)}</b>
+                    </p>
+
+                    <p style="font-size:12px; color:#5b776a">
+                      📍 Entrega en: ${esc(order.customer.address)} (Tel: ${esc(order.customer.phone)})
+                    </p>
+
+                    ${
+                      order.status === "Pendiente"
+                        ? `
+                          <button
+                            class="btn red"
+                            data-action="cancel"
+                            data-id="${order.number}"
+                            style="margin-top:6px"
+                          >
+                            Cancelar pedido
+                          </button>
+                        `
+                        : ""
+                    }
+                  </article>
+                `)
+                .join("") ||
+              `<p class="empty">
+                 Todavía no has realizado pedidos.
+               </p>`
+            }
+          </div>
+        `;
+      }
+
+      if (page === "Mis datos") {
+        html = `
+          <section class="card">
+            <h2>Mi información de contacto y entrega</h2>
+
+            <form id="profile" novalidate>
+              <label for="profileName">
+                Nombre completo *
+              </label>
+              <input
+                id="profileName"
+                name="name"
+                required
+                minlength="3"
+                maxlength="80"
+                value="${esc(db.profile.name)}"
+                placeholder="Ej. María Elena Rojas"
+              >
+              <span id="profileNameError" class="field-error"></span>
+
+              <label for="profilePhone">
+                Teléfono de contacto (10 dígitos) *
+              </label>
+              <input
+                id="profilePhone"
+                name="phone"
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                required
+                placeholder="Ej. 7721234567"
+                value="${esc(db.profile.phone)}"
+              >
+              <span id="profilePhoneError" class="field-error"></span>
+
+              <label for="profileAddress">
+                Dirección habitual de entrega *
+              </label>
+              <textarea
+                id="profileAddress"
+                name="address"
+                required
+                minlength="5"
+                maxlength="300"
+                placeholder="Calle, número, colonia, municipio..."
+              >${esc(db.profile.address)}</textarea>
+              <span id="profileAddressError" class="field-error"></span>
+
+              <p style="margin-top:16px">
+                <button class="btn" type="submit">
+                  💾 Guardar mis datos
+                </button>
+              </p>
+            </form>
+          </section>
+        `;
+      }
+
+      $("content").innerHTML = html;
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest(
+        "[data-page], [data-action]"
+      );
+
+      if (!button) return;
+
+      if (button.dataset.page) {
+        page = button.dataset.page;
+        notify("");
+        render();
+        return;
+      }
+
+      const action = button.dataset.action;
+      const id = Number(button.dataset.id);
+
+      if (action === "cancel") {
+        const order = db.orders.find(
+          item => item.number === id
+        );
+
+        if (!order || order.status !== "Pendiente") {
+          return;
+        }
+
+        if (!confirm("¿Deseas cancelar este pedido?")) {
+          return;
+        }
+
+        guardar("cancelar", { id }, "✓ Pedido cancelado.");
+        return;
+      }
+
+      const p = product(id);
+      if (!p) return;
+
+      const item = db.cart.find(
+        entry => entry.id === id
+      );
+
+      if (action === "add") {
+        if ((item?.quantity || 0) >= p.stock) {
+          notify("No hay más cantidad disponible en stock de este producto.", "error");
+          return;
+        }
+        guardar("agregar", { id }, "").then(resp => {
+          if (resp) {
+            mostrarPestanitaCarrito(p, "agregado");
+          }
+        });
+      }
+
+      if (action === "minus" && item) {
+        guardar("restar", { id }, "");
+      }
+
+      if (action === "remove") {
+        guardar("quitar", { id }, `Producto eliminado del carrito.`);
+      }
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.id === "search") {
+        $("catalog").innerHTML = catalog(
+          event.target.value
+        );
+      }
+      if (event.target.classList.contains("input-error")) {
+        event.target.classList.remove("input-error");
+      }
+    });
+
+    // =====================================================================
+    // VALIDACIÓN RIGUROSA DE FORMULARIOS DEL CLIENTE
+    // =====================================================================
+    document.addEventListener("submit", event => {
+      if (!["checkout", "profile"].includes(event.target.id)) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const values = Object.fromEntries(
+        new FormData(event.target)
+      );
+
+      const customer = {
+        name: values.name.trim(),
+        phone: values.phone.trim(),
+        address: values.address.trim()
+      };
+
+      const isCheckout = event.target.id === "checkout";
+      const nameInput = $(isCheckout ? "checkoutName" : "profileName");
+      const phoneInput = $(isCheckout ? "checkoutPhone" : "profilePhone");
+      const addressInput = $(isCheckout ? "checkoutAddress" : "profileAddress");
+
+      const nameErr = $(isCheckout ? "checkoutNameError" : "profileNameError");
+      const phoneErr = $(isCheckout ? "checkoutPhoneError" : "profilePhoneError");
+      const addressErr = $(isCheckout ? "checkoutAddressError" : "profileAddressError");
+
+      let valid = true;
+
+      // Validación de Nombre
+      if (customer.name.length < 3) {
+        if (nameErr) nameErr.textContent = "Ingresa tu nombre completo (mínimo 3 caracteres).";
+        nameInput.classList.add("input-error");
+        valid = false;
+      } else {
+        if (nameErr) nameErr.textContent = "";
+        nameInput.classList.remove("input-error");
+      }
+
+      // Validación de Teléfono (exactamente 10 dígitos)
+      if (!/^[0-9]{10}$/.test(customer.phone)) {
+        if (phoneErr) phoneErr.textContent = "El teléfono debe contener exactamente 10 dígitos numéricos.";
+        phoneInput.classList.add("input-error");
+        valid = false;
+      } else {
+        if (phoneErr) phoneErr.textContent = "";
+        phoneInput.classList.remove("input-error");
+      }
+
+      // Validación de Dirección
+      if (customer.address.length < 5) {
+        if (addressErr) addressErr.textContent = "Ingresa una dirección completa y detallada (mínimo 5 caracteres).";
+        addressInput.classList.add("input-error");
+        valid = false;
+      } else {
+        if (addressErr) addressErr.textContent = "";
+        addressInput.classList.remove("input-error");
+      }
+
+      if (!valid) {
+        notify("Por favor corrige los campos señalados en rojo.", "error");
+        return;
+      }
+
+      if (isCheckout) {
+        if (!db.cart.length) {
+          notify("Tu carrito de compras está vacío.", "error");
+          return;
+        }
+
+        if (
+          db.cart.some(
+            item => item.quantity > product(item.id).stock
+          )
+        ) {
+          notify("Algunos productos exceden la cantidad disponible en stock.", "error");
+          return;
+        }
+
+        guardar(
+          "pedido",
+          customer,
+          "✓ Pedido registrado con éxito. Ticket enviado a tu correo.",
+          () => { page = "Mis pedidos"; }
+        ).then(resp => {
+          if (resp && resp.ticket) {
+            mostrarTicketModal(resp.ticket);
+            mostrarPestanitaCarrito({ name: "Orden completa" }, "compra");
+          }
+        });
+        return;
+      }
+
+      guardar(
+        "guardar_perfil",
+        customer,
+        "✓ Tus datos de contacto fueron guardados correctamente."
+      );
+    });
+
+    // Controladores de botones del Toast Flotante y Modal de Ticket
+    document.addEventListener("DOMContentLoaded", () => {
+      $("btnToastIrCarrito")?.addEventListener("click", () => {
+        cerrarPestanitaCarrito();
+        page = "Mi carrito";
+        render();
+      });
+
+      $("btnToastCerrar")?.addEventListener("click", cerrarPestanitaCarrito);
+      $("btnToastX")?.addEventListener("click", cerrarPestanitaCarrito);
+
+      $("btnCerrarModalTicket")?.addEventListener("click", () => {
+        $("ticketModal")?.close();
+      });
+
+      $("btnAceptarTicket")?.addEventListener("click", () => {
+        $("ticketModal")?.close();
+      });
+
+      $("btnImprimirTicket")?.addEventListener("click", () => {
+        const container = $("ticketContainer");
+        if (!container) return;
+        const w = window.open("", "_blank");
+        w.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>Ticket de Venta Oficial - Agro Map</title>
+            <style>
+              body { font-family: Arial, sans-serif; padding: 20px; background: #fff; }
+              @media print {
+                body { margin: 0; padding: 0; }
+              }
+            </style>
+          </head>
+          <body>
+            ${container.innerHTML}
+            <script>
+              window.onload = function() {
+                window.print();
+              };
+            <\/script>
+          </body>
+          </html>
+        `);
+        w.document.close();
+      });
+    });
+
+    agregarBotonSalir();
+
+    (async () => {
+      try {
+        db = (await api("cargar")).datos;
+      } catch (error) {
+        notify(error.message, "error");
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

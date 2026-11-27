@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agro Map | Huerto360 - Panel del Jornalero</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg">
+  <script src="js/transicion-animada.js"></script>
+
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #163c30;
+      background: #f5f1e6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 230px;
+      flex: none;
+      padding: 25px 15px;
+      background: #103c2f;
+      color: white;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 0 10px 28px;
+    }
+
+    .logo small {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      color: #b9d96b;
+    }
+
+    .nav {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 5px;
+      border: 0;
+      border-radius: 9px;
+      text-align: left;
+      color: white;
+      background: none;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+
+    .nav.active,
+    .nav:hover {
+      background: #ebca69;
+      color: #163c30;
+      font-weight: bold;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header {
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      margin: 4px 0;
+      font-size: 28px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+    }
+
+    p,
+    .muted {
+      color: #65796c;
+    }
+
+    .eyebrow {
+      color: #248164;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .card,
+    .stat {
+      padding: 20px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(21, 59, 41, 0.08);
+    }
+
+    .card {
+      margin-bottom: 18px;
+    }
+
+    .stat span {
+      font-size: 13px;
+      color: #65776b;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 9px;
+      font-size: 25px;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #147357;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      filter: brightness(.93);
+    }
+
+    .btn.alt {
+      background: #e7f2e9;
+      color: #16533e;
+    }
+
+    .btn.red {
+      background: #a84941;
+    }
+
+    .entry {
+      padding: 15px 0;
+      border-bottom: 1px solid #e9eee9;
+    }
+
+    .entry:last-child {
+      border: 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #70510e;
+      background: #fff0ce;
+      font-weight: 600;
+    }
+
+    .badge.done {
+      color: #145b3f;
+      background: #dcefe1;
+    }
+
+    .badge.process {
+      color: #275984;
+      background: #e0edfa;
+    }
+
+    .form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 13px 0;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d4dfd6;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      background: white;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #147357;
+    }
+
+    .input-error {
+      border: 2px solid #a84941 !important;
+      background-color: #fdf3f2 !important;
+    }
+
+    .field-error {
+      color: #a84941;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .notice-box {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .notice-box.error {
+      display: block;
+      background: #fdf2f2;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+
+    .notice-box.success {
+      display: block;
+      background: #e8f5e9;
+      border: 1px solid #c8e6c9;
+      color: #1b5e20;
+    }
+
+    .form input,
+    .form select {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .form .btn {
+      flex: none;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 4px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #163c30;
+    }
+
+    .empty {
+      padding: 15px;
+      border-radius: 8px;
+      background: #f5f8f3;
+    }
+
+    #message {
+      min-height: 24px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .layout {
+        display: block;
+      }
+
+      aside {
+        display: flex;
+        width: 100%;
+        padding: 10px;
+        overflow-x: auto;
+      }
+
+      .logo {
+        white-space: nowrap;
+        margin: 10px 16px 0 4px;
+        font-size: 16px;
+      }
+
+      .logo small {
+        display: none;
+      }
+
+      .nav {
+        width: auto;
+        white-space: nowrap;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside>
+      <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+        <img src="assets/img/logo.jpg" alt="Agro Map" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; background: #fff; padding: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.25);">
+        <div>
+          <div style="font-size: 19px; line-height: 1.1; font-weight: 800;">AGRO<span style="color: #b9d96b;">MAP</span></div>
+          <small>Panel del jornalero</small>
+        </div>
+      </div>
+
+      <nav id="menu"></nav>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">GESTIÓN DE CAMPO</p>
+          <h1 id="title">Mi jornada</h1>
+        </div>
+
+        <strong>👨🏽‍🌾 Jornalero</strong>
+      </header>
+
+      <div
+        id="message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <script src="js/huerto360-api.js"></script>
+  <script>
+    const api = (accion, datos) =>
+      apiLlamar("api/jornalero.php", accion, datos);
+
+    const localDate = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    let data = { shift: null, tasks: [], harvests: [], reports: [] };
+
+    let section = "Mi jornada";
+
+    const $ = id => document.getElementById(id);
+
+    const notify = (text, type = "success") => {
+      const m = $("message");
+      if (!text) {
+        m.innerHTML = "";
+        return;
+      }
+      m.innerHTML = `<div class="notice-box ${type}">${escapeHTML(text)}</div>`;
+      setTimeout(() => { if (m) m.innerHTML = ""; }, 5000);
+    };
+
+    // Envía la acción al servidor y vuelve a pintar con los datos que devuelve la base
+    async function guardar(accion, datos, message) {
+      try {
+        data = (await api(accion, datos)).datos;
+        render();
+        if (message) notify(message, "success");
+        return true;
+      } catch (error) {
+        notify(error.message, "error");
+        return false;
+      }
+    }
+
+    const escapeHTML = value =>
+      String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+
+    const dateText = value =>
+      new Date(value + "T12:00:00").toLocaleDateString("es-MX", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+
+    const timeText = value =>
+      value
+        ? new Date(value).toLocaleTimeString("es-MX", {
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "—";
+
+    const count = status =>
+      data.tasks.filter(task => task.status === status).length;
+
+    function taskCard(task) {
+      const statusClass =
+        task.status === "Completada"
+          ? "done"
+          : task.status === "En proceso"
+            ? "process"
+            : "";
+
+      return `
+        <div class="entry">
+          <div class="row">
+            <strong>${escapeHTML(task.name)}</strong>
+            <span class="badge ${statusClass}">${task.status}</span>
+          </div>
+
+          <p class="muted">
+            📍 Zona: ${escapeHTML(task.zone)} · 📅 ${dateText(task.date)}
+          </p>
+
+          <div class="form">
+            ${
+              task.status === "Pendiente"
+                ? `<button class="btn alt" data-action="startTask" data-id="${task.id}">
+                     ▶ Iniciar labor
+                   </button>`
+                : ""
+            }
+
+            ${
+              task.status !== "Completada"
+                ? `<button class="btn" data-action="finishTask" data-id="${task.id}">
+                     ✓ Marcar completada
+                   </button>`
+                : ""
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const pages = [
+        "Mi jornada",
+        "Mis tareas",
+        "Registrar cosecha",
+        "Reportar incidencia",
+        "Historial"
+      ];
+
+      $("menu").innerHTML = pages.map((name, index) => `
+        <button
+          class="nav ${name === section ? "active" : ""}"
+          data-page="${name}"
+        >
+          ${["⌂", "☑", "🌽", "⚠", "▤"][index]} ${name}
+        </button>
+      `).join("");
+
+      $("title").textContent = section;
+
+      const todayTasks = data.tasks.filter(
+        task => task.date === localDate()
+      );
+
+      const shift = data.shift;
+      let html = "";
+
+      if (section === "Mi jornada") {
+        html = `
+          <p>Estas son tus actividades del ${dateText(localDate())}.</p>
+
+          <div class="stats">
+            <div class="stat">
+              <span>Tareas de hoy</span>
+              <strong>${todayTasks.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Pendientes</span>
+              <strong>${count("Pendiente")}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Completadas</span>
+              <strong>${count("Completada")}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Cosechas registradas</span>
+              <strong>${data.harvests.length}</strong>
+            </div>
+          </div>
+
+          <div class="grid">
+            <section class="card">
+              <h2>Control de jornada</h2>
+
+              <p>
+                Entrada: <b>${timeText(shift?.start)}</b> ·
+                Salida: <b>${timeText(shift?.end)}</b>
+              </p>
+
+              ${
+                !shift || shift.date !== localDate()
+                  ? `<button class="btn" data-action="checkIn">
+                       🟢 Registrar entrada
+                     </button>`
+                  : !shift.end
+                    ? `<button class="btn red" data-action="checkOut">
+                         🔴 Registrar salida
+                       </button>`
+                    : `<span class="badge done">
+                         ✓ Jornada finalizada por hoy
+                       </span>`
+              }
+            </section>
+
+            <section class="card">
+              <h2>Resumen de tareas</h2>
+
+              ${
+                todayTasks.length
+                  ? todayTasks.map(taskCard).join("")
+                  : `<p class="empty">No hay tareas programadas para hoy.</p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (section === "Mis tareas") {
+        html = `
+          <div class="card">
+            <h2>Tareas asignadas en campo</h2>
+
+            ${
+              data.tasks.length
+                ? [...data.tasks]
+                    .sort((a, b) => a.date.localeCompare(b.date))
+                    .map(taskCard)
+                    .join("")
+                : `<p class="empty">No hay tareas asignadas.</p>`
+            }
+          </div>
+        `;
+      }
+
+      if (section === "Registrar cosecha") {
+        html = `
+          <div class="grid">
+            <section class="card">
+              <h2>Nueva cosecha</h2>
+
+              <form id="harvestForm" novalidate>
+                <label for="crop">Cultivo recolectado *</label>
+                <input
+                  id="crop"
+                  name="crop"
+                  required
+                  minlength="2"
+                  maxlength="50"
+                  placeholder="Ej. Lechuga orejona, Tomate..."
+                >
+                <span id="harvestCropError" class="field-error"></span>
+
+                <label for="zone">Zona de cultivo *</label>
+                <select id="zone" name="zone" required>
+                  <option>Invernadero</option>
+                  <option>Exterior</option>
+                  <option>Huerto norte</option>
+                </select>
+
+                <label for="amount">Cantidad recolectada (kg) *</label>
+                <input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="0.1"
+                  step="0.01"
+                  required
+                  placeholder="Ej. 18.5"
+                >
+                <span id="harvestAmountError" class="field-error"></span>
+
+                <label for="harvestDate">Fecha de recolección *</label>
+                <input
+                  id="harvestDate"
+                  name="date"
+                  type="date"
+                  max="${localDate()}"
+                  value="${localDate()}"
+                  required
+                >
+                <span id="harvestDateError" class="field-error"></span>
+
+                <p style="margin-top:16px">
+                  <button class="btn" type="submit">🌽 Guardar cosecha</button>
+                </p>
+              </form>
+            </section>
+
+            <section class="card">
+              <h2>Cosechas registradas</h2>
+
+              ${
+                data.harvests.length
+                  ? [...data.harvests].reverse().map(item => `
+                      <div class="entry">
+                        <div class="row">
+                          <strong>${escapeHTML(item.crop)}</strong>
+                          <span class="badge done">${item.amount} kg</span>
+                        </div>
+
+                        <p class="muted">
+                          📍 ${escapeHTML(item.zone)} · 📅 ${dateText(item.date)}
+                        </p>
+                      </div>
+                    `).join("")
+                  : `<p class="empty">
+                       Aún no hay cosechas registradas.
+                     </p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (section === "Reportar incidencia") {
+        html = `
+          <div class="grid">
+            <section class="card">
+              <h2>Nueva incidencia de campo</h2>
+
+              <form id="reportForm" novalidate>
+                <label for="reportType">Tipo de incidencia *</label>
+                <select id="reportType" name="type" required>
+                  <option>Plaga</option>
+                  <option>Falta de agua</option>
+                  <option>Herramienta dañada</option>
+                  <option>Otro</option>
+                </select>
+
+                <label for="reportZone">Zona afectada *</label>
+                <select id="reportZone" name="zone" required>
+                  <option>Invernadero</option>
+                  <option>Exterior</option>
+                  <option>Huerto norte</option>
+                </select>
+
+                <label for="description">Descripción del problema *</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  required
+                  minlength="5"
+                  maxlength="400"
+                  placeholder="Describe detalladamente el daño, plaga o falta de recurso..."
+                ></textarea>
+                <span id="reportDescError" class="field-error"></span>
+
+                <p style="margin-top:16px">
+                  <button class="btn red" type="submit">⚠ Guardar reporte</button>
+                </p>
+              </form>
+            </section>
+
+            <section class="card">
+              <h2>Mis reportes realizados</h2>
+
+              ${
+                data.reports.length
+                  ? [...data.reports].reverse().map(item => `
+                      <div class="entry">
+                        <div class="row">
+                          <strong>${escapeHTML(item.type)}</strong>
+                          <span class="badge">Registrada</span>
+                        </div>
+
+                        <p style="margin:4px 0">${escapeHTML(item.description)}</p>
+
+                        <p class="muted" style="font-size:12px">
+                          📍 ${escapeHTML(item.zone)} · 📅 ${dateText(item.date)}
+                        </p>
+                      </div>
+                    `).join("")
+                  : `<p class="empty">
+                       No has registrado incidencias.
+                     </p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (section === "Historial") {
+        html = `
+          <div class="stats">
+            <div class="stat">
+              <span>Tareas completadas</span>
+              <strong>${count("Completada")}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Cosecha total</span>
+              <strong>
+                ${data.harvests.reduce(
+                  (sum, item) => sum + item.amount, 0
+                ).toFixed(2)} kg
+              </strong>
+            </div>
+
+            <div class="stat">
+              <span>Incidencias</span>
+              <strong>${data.reports.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Jornada</span>
+              <strong>
+                ${
+                  shift?.end
+                    ? "Terminada"
+                    : shift?.date === localDate()
+                      ? "Activa"
+                      : "Sin iniciar"
+                }
+              </strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Actividades realizadas</h2>
+
+            ${
+              data.tasks
+                .filter(task => task.status === "Completada")
+                .map(taskCard)
+                .join("") ||
+              `<p class="empty">
+                 Aún no hay tareas completadas.
+               </p>`
+            }
+          </div>
+        `;
+      }
+
+      $("content").innerHTML = html;
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest(
+        "[data-page], [data-action]"
+      );
+
+      if (!button) return;
+
+      if (button.dataset.page) {
+        section = button.dataset.page;
+        notify("");
+        render();
+        return;
+      }
+
+      const action = button.dataset.action;
+
+      const task = data.tasks.find(
+        item => item.id === Number(button.dataset.id)
+      );
+
+      if (action === "checkIn") {
+        guardar("entrada", {}, "✓ Entrada registrada exitosamente.");
+      }
+
+      if (action === "checkOut") {
+        guardar("salida", {}, "✓ Salida de jornada registrada.");
+      }
+
+      if (action === "startTask" && task) {
+        guardar("iniciar_tarea", { id: task.id }, "Labor iniciada.");
+      }
+
+      if (action === "finishTask" && task) {
+        guardar("completar_tarea", { id: task.id }, "✓ Labor marcada como completada.");
+      }
+    });
+
+    // =====================================================================
+    // VALIDACIÓN RIGUROSA DE FORMULARIOS DEL JORNALERO
+    // =====================================================================
+    document.addEventListener("submit", event => {
+      if (!["harvestForm", "reportForm"].includes(event.target.id)) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const values = Object.fromEntries(
+        new FormData(event.target)
+      );
+
+      // Formulario de Cosecha
+      if (event.target.id === "harvestForm") {
+        const cropVal = (values.crop || "").trim();
+        const amountVal = Number(values.amount);
+        const dateVal = values.date;
+
+        let valid = true;
+
+        if (cropVal.length < 2) {
+          $("harvestCropError").textContent = "Ingresa el nombre del cultivo cosechado (mínimo 2 letras).";
+          $("crop").classList.add("input-error");
+          valid = false;
+        } else {
+          $("harvestCropError").textContent = "";
+          $("crop").classList.remove("input-error");
+        }
+
+        if (!Number.isFinite(amountVal) || amountVal <= 0) {
+          $("harvestAmountError").textContent = "La cantidad en kg debe ser un número positivo mayor a 0.";
+          $("amount").classList.add("input-error");
+          valid = false;
+        } else {
+          $("harvestAmountError").textContent = "";
+          $("amount").classList.remove("input-error");
+        }
+
+        if (!dateVal || dateVal > localDate()) {
+          $("harvestDateError").textContent = "La fecha no puede ser futura.";
+          $("harvestDate").classList.add("input-error");
+          valid = false;
+        } else {
+          $("harvestDateError").textContent = "";
+          $("harvestDate").classList.remove("input-error");
+        }
+
+        if (!valid) {
+          notify("Verifica los campos señalados en rojo.", "error");
+          return;
+        }
+
+        guardar("guardar_cosecha", {
+          crop: cropVal,
+          zone: values.zone,
+          amount: amountVal,
+          date: dateVal
+        }, "✓ Cosecha registrada exitosamente.");
+        return;
+      }
+
+      // Formulario de Reporte de Incidencia
+      if (event.target.id === "reportForm") {
+        const descVal = (values.description || "").trim();
+
+        if (descVal.length < 5) {
+          $("reportDescError").textContent = "Por favor describe la incidencia con mayor detalle (mínimo 5 letras).";
+          $("description").classList.add("input-error");
+          notify("La descripción de la incidencia es demasiado corta.", "error");
+          return;
+        }
+
+        $("reportDescError").textContent = "";
+        $("description").classList.remove("input-error");
+
+        guardar("reportar", {
+          type: values.type,
+          zone: values.zone,
+          description: descVal
+        }, "✓ Incidencia de campo reportada.");
+      }
+    });
+
+    document.addEventListener("input", e => {
+      if (e.target.classList.contains("input-error")) {
+        e.target.classList.remove("input-error");
+      }
+    });
+
+    agregarBotonSalir();
+
+    (async () => {
+      try {
+        data = (await api("cargar")).datos;
+      } catch (error) {
+        notify(error.message, "error");
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

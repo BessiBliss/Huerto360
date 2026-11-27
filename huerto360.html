@@ -1,0 +1,1965 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Agro Map | Huerto360 - Gestión inteligente y Mapa</title>
+    <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg">
+    <script src="js/transicion-animada.js"></script>
+
+    <!-- Leaflet CSS y JS para mapas interactivos y coordenadas geográficas -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+
+    <style>
+      :root {
+        font-family: Inter, Arial, sans-serif;
+        color: #173b30;
+        background: #f7f1df;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      .app {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      aside {
+        width: 235px;
+        background: #103c2f;
+        color: white;
+        padding: 22px 14px;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 0 9px 28px;
+      }
+
+      .brand small {
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        color: #b9d96b;
+      }
+
+      .nav {
+        display: block;
+        width: 100%;
+        border: 0;
+        text-align: left;
+        background: transparent;
+        color: #e4f2e8;
+        padding: 12px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-bottom: 4px;
+        transition: background .2s, color .2s;
+      }
+
+      .nav:hover,
+      .nav.active {
+        background: #235847;
+        color: white;
+      }
+
+      .nav.active {
+        background: #eaca68;
+        color: #103c2f;
+        font-weight: bold;
+      }
+
+      main {
+        flex: 1;
+        padding: 26px;
+        max-width: 1280px;
+        margin: auto;
+        width: 100%;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      .search {
+        padding: 11px 16px;
+        border-radius: 100px;
+        border: 1px solid #d5c8a4;
+        background: #fffdf5;
+        width: 320px;
+        font-size: 14px;
+      }
+
+      .search:focus {
+        outline: 2px solid #167258;
+      }
+
+      .user {
+        background: #efe6cf;
+        padding: 8px 14px;
+        border-radius: 100px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: #fffdf8;
+        border: 1px solid #ecdcb8;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+
+      .stat {
+        background: #fbf5e6;
+        border: 1px solid #e7d6b3;
+        padding: 14px;
+        border-radius: 10px;
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 24px;
+        margin-top: 4px;
+        color: #103c2f;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .bar {
+        background: #eae2cc;
+        height: 10px;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 7px 0 14px;
+      }
+
+      .bar i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #51a37c, #167258);
+      }
+
+      .btn {
+        background: #167258;
+        color: white;
+        border: 0;
+        padding: 9px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background .15s, transform .1s;
+      }
+
+      .btn:hover {
+        background: #0f523f;
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn.danger {
+        background: #ab3a2c;
+      }
+
+      .btn.danger:hover {
+        background: #8b2d22;
+      }
+
+      .btn.secondary {
+        background: #eee3cb;
+        color: #173b30;
+      }
+
+      .btn.secondary:hover {
+        background: #ded1b2;
+      }
+
+      .form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+
+      .form input,
+      .form select,
+      .form textarea {
+        flex: 1;
+        min-width: 145px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid #d5c8a4;
+        background: white;
+        font: inherit;
+        font-size: 13px;
+      }
+
+      /* Clases de validación visual */
+      .field-box {
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .field-box label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #235847;
+      }
+
+      .field-box input,
+      .field-box select,
+      .field-box textarea {
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid #d5c8a4;
+        background: white;
+        font: inherit;
+        font-size: 13px;
+      }
+
+      .field-box input:focus,
+      .field-box select:focus,
+      .field-box textarea:focus {
+        outline: 2px solid #167258;
+      }
+
+      .input-error {
+        border: 2px solid #c0392b !important;
+        background-color: #fff4f4 !important;
+      }
+
+      .error-text {
+        color: #c0392b;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .item {
+        padding: 12px 0;
+        border-bottom: 1px solid #e9eee8;
+      }
+
+      .item:last-child {
+        border: 0;
+      }
+
+      .tag {
+        display: inline-block;
+        border-radius: 7px;
+        background: #fff1d6;
+        color: #715213;
+        padding: 5px 7px;
+        font-size: 12px;
+      }
+
+      .calendar {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 7px;
+        text-align: center;
+      }
+
+      .day {
+        border: 0;
+        background: #f2f6f2;
+        border-radius: 7px;
+        padding: 11px 2px;
+        min-height: 39px;
+        cursor: pointer;
+      }
+
+      .day.has {
+        background: #ceeadd;
+        font-weight: bold;
+      }
+
+      .day.selected {
+        background: #167258;
+        color: white;
+      }
+
+      .notice {
+        padding: 12px;
+        background: #fff2d8;
+        border-radius: 9px;
+        margin: 13px 0;
+        font-size: 13px;
+        border-left: 4px solid #eaca68;
+      }
+
+      .notice-success {
+        background: #e4f7eb;
+        border-left: 4px solid #27ae60;
+        color: #174d32;
+      }
+
+      /* Contenedor del mapa */
+      #huertoMapContainer {
+        height: 440px;
+        width: 100%;
+        border-radius: 12px;
+        border: 2px solid #d5c8a4;
+        position: relative;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+
+      .map-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: #167258;
+        color: white;
+        font-size: 11px;
+        font-weight: bold;
+      }
+
+      dialog {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 10px 50px rgba(0,0,0,.25);
+        width: min(450px, 90vw);
+        padding: 24px;
+      }
+
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          display: block;
+        }
+
+        aside {
+          width: auto;
+          display: flex;
+          overflow: auto;
+          gap: 4px;
+          padding: 10px;
+        }
+
+        .brand {
+          font-size: 15px;
+          margin: 10px;
+          white-space: nowrap;
+        }
+
+        .brand small {
+          display: none;
+        }
+
+        .nav {
+          width: auto;
+          white-space: nowrap;
+        }
+
+        main {
+          padding: 16px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        header {
+          flex-wrap: wrap;
+        }
+
+        .search {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <aside>
+        <div class="brand" style="display: flex; align-items: center; gap: 10px;">
+          <img src="assets/img/logo.jpg" alt="Agro Map" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; background: #fff; padding: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.25);">
+          <div>
+            <div style="font-size: 19px; line-height: 1.1; font-weight: 800;">AGRO<span style="color: #b9d96b;">MAP</span></div>
+            <small>Huerto360 • Gestión y Mapa</small>
+          </div>
+        </div>
+
+        <nav id="nav"></nav>
+      </aside>
+
+      <main>
+        <header>
+          <input
+            id="search"
+            class="search"
+            placeholder="Buscar en mi huerto..."
+            aria-label="Buscar"
+          />
+
+          <span class="user">👩🏻 Betzy ▾</span>
+        </header>
+
+        <div id="view"></div>
+      </main>
+    </div>
+
+    <dialog id="editDialog">
+      <form id="editForm" method="dialog">
+        <h2>Editar tarea</h2>
+
+        <div class="field-box">
+          <label for="editText">Descripción de la tarea</label>
+          <input
+            id="editText"
+            required
+            minlength="3"
+            maxlength="120"
+            style="width: 100%"
+          />
+          <span id="editTextError" class="error-text"></span>
+        </div>
+
+        <div class="form">
+          <div class="field-box" style="flex:1">
+            <label for="editDate">Fecha</label>
+            <input id="editDate" type="date" required />
+            <span id="editDateError" class="error-text"></span>
+          </div>
+
+          <div class="field-box" style="flex:1">
+            <label for="editPriority">Duración estimada</label>
+            <select id="editPriority">
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+              <option value="25">25 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" value="cancel" type="button" onclick="$('editDialog').close()">Cancelar</button>
+          <button class="btn" value="save" type="submit">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="js/huerto360-api.js"></script>
+    <script>
+      const api = (accion, datos) =>
+        apiLlamar("api/huerto360.php", accion, datos);
+
+      const today = () => new Date().toISOString().slice(0, 10);
+
+      let db = {
+        huerto_coords: {
+          id: 1,
+          name: "Huerto360 Principal",
+          address: "Valle del Mezquital, Mixquiahuala de Juárez, Hidalgo",
+          lat: 20.229440,
+          lng: -99.215500,
+          radius: 200
+        },
+        crops: [],
+        zones: [],
+        tasks: [],
+        events: [],
+        stock: []
+      };
+
+      let page = "Inicio";
+      let selected = today();
+      let query = "";
+      let editing = null;
+      let mapInstance = null;
+      let mapMarkerHuerto = null;
+      let mapCircleHuerto = null;
+      let mapZoneMarkers = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;"
+            })[c]
+        );
+
+      // Envía la acción al servidor y vuelve a pintar con los datos que devuelve la base
+      async function guardar(accion, datos) {
+        try {
+          db = (await api(accion, datos)).datos;
+          render();
+          return true;
+        } catch (error) {
+          alert(error.message);
+          render();
+          return false;
+        }
+      }
+
+      const matches = (s) =>
+        String(s).toLocaleLowerCase().includes(query.toLocaleLowerCase());
+
+      const fmt = (s) =>
+        new Date(s + "T12:00:00").toLocaleDateString("es-MX", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+
+      function bar(n) {
+        return `
+          <div class="bar">
+            <i style="width:${Math.max(0, Math.min(100, n))}%"></i>
+          </div>
+        `;
+      }
+
+      function crop(c) {
+        return `
+          <div class="item row">
+            <div>
+              <strong>${esc(c.icon)} ${esc(c.name)}</strong>
+              <div class="row">Salud: ${c.health}%</div>
+            </div>
+
+            <div class="row">
+              <button
+                class="btn secondary"
+                data-action="health"
+                data-id="${c.id}"
+              >
+                Actualizar salud
+              </button>
+
+              <button
+                class="btn danger"
+                data-action="deleteCrop"
+                data-id="${c.id}"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function task(t) {
+        return `
+          <div class="item row">
+            <label class="row">
+              <input
+                type="checkbox"
+                data-action="toggleTask"
+                data-id="${t.id}"
+                ${t.done ? "checked" : ""}
+              >
+
+              <span style="${t.done ? "text-decoration:line-through" : ""}">
+                ${esc(t.text)}
+              </span>
+            </label>
+
+            <div class="row">
+              <span class="tag">${fmt(t.date)}</span>
+              <span class="tag">${t.minutes}m</span>
+
+              <button
+                class="btn secondary"
+                data-action="editTask"
+                data-id="${t.id}"
+              >
+                Editar
+              </button>
+
+              <button
+                class="btn danger"
+                data-action="deleteTask"
+                data-id="${t.id}"
+              >
+                Eliminar
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function calendar() {
+        let current = new Date(selected + "T12:00:00");
+        let year = current.getFullYear();
+        let month = current.getMonth();
+
+        let first = new Date(year, month, 1);
+        let last = new Date(year, month + 1, 0);
+
+        let startDay = first.getDay();
+        let total = last.getDate();
+
+        let title = current.toLocaleDateString("es-MX", {
+          month: "long",
+          year: "numeric"
+        });
+
+        let cells = [];
+
+        for (let i = 0; i < startDay; i++) {
+          cells.push('<div class="day" style="opacity:0"></div>');
+        }
+
+        for (let d = 1; d <= total; d++) {
+          let date =
+            `${year}-${String(month + 1).padStart(2, "0")}-` +
+            String(d).padStart(2, "0");
+
+          let has = db.events.some((e) => e.date === date);
+          let isSelected = date === selected;
+
+          cells.push(`
+            <button
+              class="day ${has ? "has" : ""} ${isSelected ? "selected" : ""}"
+              data-action="day"
+              data-date="${date}"
+            >
+              ${d}
+            </button>
+          `);
+        }
+
+        return `
+          <div class="row">
+            <button class="btn secondary" data-action="month" data-offset="-1">
+              ◀
+            </button>
+
+            <b>${title}</b>
+
+            <button class="btn secondary" data-action="month" data-offset="1">
+              ▶
+            </button>
+          </div>
+
+          <div class="calendar" style="margin-top:10px">
+            <div style="font-weight:bold">D</div>
+            <div style="font-weight:bold">L</div>
+            <div style="font-weight:bold">M</div>
+            <div style="font-weight:bold">M</div>
+            <div style="font-weight:bold">J</div>
+            <div style="font-weight:bold">V</div>
+            <div style="font-weight:bold">S</div>
+
+            ${cells.join("")}
+          </div>
+        `;
+      }
+
+      function render() {
+        let pages = [
+          "Inicio",
+          "Mis cultivos",
+          "Riego",
+          "Mapa / Coordenadas",
+          "Calendario",
+          "Tareas",
+          "Inventario",
+          "Reportes",
+          "Configuración"
+        ];
+
+        let icons = ["⌂", "♧", "💧", "🗺️", "▦", "☑", "▤", "▥", "⚙"];
+
+        $("nav").innerHTML = pages
+          .map(
+            (p, i) => `
+              <button
+                class="nav ${p === page ? "active" : ""}"
+                data-page="${p}"
+              >
+                ${icons[i]} ${p}
+              </button>
+            `
+          )
+          .join("");
+
+        let crops = db.crops.filter((c) => matches(c.name));
+        let tasks = db.tasks.filter((t) => matches(t.text));
+        let events = db.events.filter((e) => matches(e.text));
+
+        let average = db.zones.length
+          ? Math.round(
+              db.zones.reduce((a, z) => a + z.humidity, 0) /
+              db.zones.length
+            )
+          : 0;
+
+        let body = "";
+
+        if (page === "Inicio") {
+          body = `
+            <p>PANEL GENERAL</p>
+            <h1>¡Buenos días, Betzy!</h1>
+            <p>Así se encuentra tu huerto hoy</p>
+
+            <div class="stats">
+              <div class="stat">
+                Cultivos activos
+                <strong>${db.crops.length}</strong>
+              </div>
+
+              <div class="stat">
+                Humedad promedio
+                <strong>${average}%</strong>
+              </div>
+
+              <div class="stat">
+                Tareas pendientes
+                <strong>${db.tasks.filter((t) => !t.done).length}</strong>
+              </div>
+
+              <div class="stat">
+                Zonas de riego
+                <strong>${db.zones.length}</strong>
+              </div>
+            </div>
+
+            <!-- Acceso directo al Mapa y Coordenadas -->
+            <section class="card" style="margin-bottom:18px; background:linear-gradient(135deg, #fefae0, #f8f1de); border-color:#e4cca3;">
+              <div class="row">
+                <div>
+                  <span class="map-badge">🗺️ Geolocalización Activa</span>
+                  <h3 style="margin:6px 0 2px;">${esc(db.huerto_coords.name)}</h3>
+                  <p style="margin:0; font-size:13px; color:#496155;">
+                    📍 ${esc(db.huerto_coords.address)} · Coordenadas: <b>${db.huerto_coords.lat.toFixed(6)}, ${db.huerto_coords.lng.toFixed(6)}</b>
+                  </p>
+                </div>
+                <button class="btn" data-page="Mapa / Coordenadas">
+                  Ver Mapa y Coordenadas →
+                </button>
+              </div>
+            </section>
+
+            <div class="grid">
+              <section class="card">
+                <h2>Estado de los cultivos</h2>
+
+                ${
+                  crops
+                    .map(
+                      (c) => `
+                        <div class="row">
+                          <span>${esc(c.icon)} ${esc(c.name)}</span>
+                          <b>${c.health}%</b>
+                        </div>
+
+                        ${bar(c.health)}
+                      `
+                    )
+                    .join("") || "<p>Sin cultivos.</p>"
+                }
+              </section>
+
+              <section class="card">
+                <h2>Humedad por zona</h2>
+
+                ${db.zones
+                  .map(
+                    (z) => `
+                      <div class="row">
+                        <span>${esc(z.name)}</span>
+                        <b>${z.humidity}%</b>
+                      </div>
+
+                      ${bar(z.humidity)}
+                    `
+                  )
+                  .join("")}
+
+                ${
+                  db.zones.some((z) => z.humidity < 65)
+                    ? '<div class="notice">⚠ Hay zonas con humedad baja.</div>'
+                    : ""
+                }
+              </section>
+
+              <section class="card">
+                <h2>Calendario</h2>
+                ${calendar()}
+              </section>
+
+              <section class="card">
+                <h2>Tareas pendientes</h2>
+
+                ${
+                  tasks
+                    .filter((t) => !t.done)
+                    .slice(0, 5)
+                    .map(task)
+                    .join("") || "<p>Sin tareas pendientes.</p>"
+                }
+              </section>
+            </div>
+          `;
+        }
+
+        if (page === "Mis cultivos") {
+          body = `
+            <p>MIS CULTIVOS</p>
+            <h1>Mis cultivos</h1>
+
+            <div class="grid">
+              <section class="card">
+                <h2>Cultivos registrados</h2>
+
+                ${
+                  crops.map(crop).join("") ||
+                  "<p>No hay coincidencias.</p>"
+                }
+              </section>
+
+              <section class="card">
+                <h2>Agregar nuevo cultivo</h2>
+
+                <form id="cropForm" novalidate>
+                  <div class="field-box">
+                    <label for="cropName">Nombre del cultivo *</label>
+                    <input
+                      id="cropName"
+                      name="name"
+                      placeholder="Ej. Jitomate bola, Cilantro..."
+                      required
+                      minlength="2"
+                      maxlength="50"
+                    />
+                    <span id="cropNameError" class="error-text"></span>
+                  </div>
+
+                  <div class="field-box">
+                    <label for="cropIcon">Icono o símbolo</label>
+                    <select id="cropIcon" name="icon">
+                      <option>🌱</option>
+                      <option>🍅</option>
+                      <option>🥬</option>
+                      <option>🥕</option>
+                      <option>🌽</option>
+                      <option>🫑</option>
+                      <option>🥦</option>
+                      <option>🍓</option>
+                    </select>
+                  </div>
+
+                  <button class="btn" type="submit" style="margin-top:6px">Agregar cultivo</button>
+                </form>
+              </section>
+            </div>
+          `;
+        }
+
+        if (page === "Riego") {
+          body = `
+            <p>RIEGO Y HUMEDAD</p>
+            <h1>Riego</h1>
+            <p>Control de humedad por zona</p>
+
+            <div class="grid">
+              ${db.zones
+                .map(
+                  (z) => `
+                    <section class="card">
+                      <h2>Zona ${z.id} (${esc(z.name)})</h2>
+
+                      <div class="row">
+                        Humedad actual
+                        <b>${z.humidity}%</b>
+                      </div>
+
+                      ${bar(z.humidity)}
+
+                      <div class="row">
+                        <button
+                          class="btn"
+                          data-action="water"
+                          data-id="${z.id}"
+                        >
+                          💧 Regar ahora
+                        </button>
+
+                        <label>
+                          Riego automático
+                          <input
+                            type="checkbox"
+                            data-action="auto"
+                            data-id="${z.id}"
+                            ${z.auto ? "checked" : ""}
+                          >
+                        </label>
+                      </div>
+
+                      <p style="font-size:12px; color:#5b776a; margin-top:12px">
+                        📍 Ubicación en mapa: ${z.lat.toFixed(5)}, ${z.lng.toFixed(5)}
+                      </p>
+                    </section>
+                  `
+                )
+                .join("")}
+            </div>
+          `;
+        }
+
+        if (page === "Mapa / Coordenadas") {
+          body = `
+            <p>GEOLOCALIZACIÓN Y CARTOGRAFÍA</p>
+            <h1>Mapa y Coordenadas del Huerto</h1>
+            <p>Visualiza y administra la ubicación exacta del huerto, delimitación perimetral y coordenadas de cada zona de cultivo.</p>
+
+            <div class="stats">
+              <div class="stat">
+                Latitud
+                <strong>${db.huerto_coords.lat.toFixed(6)}° N</strong>
+              </div>
+
+              <div class="stat">
+                Longitud
+                <strong>${db.huerto_coords.lng.toFixed(6)}° O</strong>
+              </div>
+
+              <div class="stat">
+                Radio de Cobertura
+                <strong>${db.huerto_coords.radius} m</strong>
+              </div>
+
+              <div class="stat">
+                Zonas Mapeadas
+                <strong>${db.zones.length}</strong>
+              </div>
+            </div>
+
+            <div class="grid" style="grid-template-columns: 1.6fr 1fr; margin-top:16px;">
+              <!-- Tarjeta de Mapa -->
+              <section class="card">
+                <div class="row">
+                  <div>
+                    <h2 style="margin:0 0 4px;">Mapa Satelital del Huerto</h2>
+                    <small style="color:#527063">Haz clic en el mapa para posicionar el huerto o arrastra el pin central.</small>
+                  </div>
+                  <div class="row">
+                    <button id="btnCentrarHuerto" class="btn secondary" type="button">
+                      🎯 Centrar
+                    </button>
+                    <button id="btnGpsHuerto" class="btn" type="button">
+                      🧭 Mi GPS
+                    </button>
+                  </div>
+                </div>
+
+                <div id="huertoMapContainer"></div>
+
+                <div class="row" style="margin-top:12px; font-size:12px; color:#496155">
+                  <span>🟢 Marcador Verde: Huerto360 Principal</span>
+                  <span>🔵 Marcadores Azules: Zonas de cultivo</span>
+                </div>
+              </section>
+
+              <!-- Formulario de Coordenadas -->
+              <section class="card">
+                <h2>Actualizar Coordenadas del Huerto</h2>
+                <p style="font-size:13px; color:#527063">
+                  Los cambios se almacenan en la base de datos MySQL (tabla <code>coordenadas_huerto</code> mediante Stored Procedure).
+                </p>
+
+                <form id="huertoCoordsForm" novalidate>
+                  <div class="field-box">
+                    <label for="coordNombre">Nombre de la instalación *</label>
+                    <input
+                      id="coordNombre"
+                      name="name"
+                      required
+                      minlength="3"
+                      maxlength="100"
+                      value="${esc(db.huerto_coords.name)}"
+                    />
+                    <span id="coordNombreError" class="error-text"></span>
+                  </div>
+
+                  <div class="field-box">
+                    <label for="coordDir">Dirección / Referencia *</label>
+                    <textarea
+                      id="coordDir"
+                      name="address"
+                      required
+                      minlength="5"
+                      maxlength="255"
+                      rows="2"
+                    >${esc(db.huerto_coords.address)}</textarea>
+                    <span id="coordDirError" class="error-text"></span>
+                  </div>
+
+                  <div class="row">
+                    <div class="field-box" style="flex:1">
+                      <label for="coordLat">Latitud (-90 a 90) *</label>
+                      <input
+                        id="coordLat"
+                        name="lat"
+                        type="number"
+                        step="0.000001"
+                        min="-90"
+                        max="90"
+                        required
+                        value="${db.huerto_coords.lat.toFixed(6)}"
+                      />
+                      <span id="coordLatError" class="error-text"></span>
+                    </div>
+
+                    <div class="field-box" style="flex:1">
+                      <label for="coordLng">Longitud (-180 a 180) *</label>
+                      <input
+                        id="coordLng"
+                        name="lng"
+                        type="number"
+                        step="0.000001"
+                        min="-180"
+                        max="180"
+                        required
+                        value="${db.huerto_coords.lng.toFixed(6)}"
+                      />
+                      <span id="coordLngError" class="error-text"></span>
+                    </div>
+                  </div>
+
+                  <div class="field-box">
+                    <label for="coordRadio">Radio de cobertura (metros: 10 a 10000) *</label>
+                    <input
+                      id="coordRadio"
+                      name="radius"
+                      type="number"
+                      min="10"
+                      max="10000"
+                      required
+                      value="${db.huerto_coords.radius}"
+                    />
+                    <span id="coordRadioError" class="error-text"></span>
+                  </div>
+
+                  <div id="coordsNotice" style="display:none" class="notice notice-success"></div>
+
+                  <button class="btn" type="submit" style="width:100%; justify-content:center; padding:11px; margin-top:8px">
+                    💾 Guardar Coordenadas en BD
+                  </button>
+                </form>
+
+                <h3 style="margin-top:24px; margin-bottom:8px">Zonas en este huerto</h3>
+                <div style="font-size:13px">
+                  ${db.zones.map(z => `
+                    <div class="item row">
+                      <div>
+                        <b>${esc(z.name)}</b><br>
+                        <small style="color:#5b776a">Lat: ${z.lat.toFixed(6)}, Lng: ${z.lng.toFixed(6)}</small>
+                      </div>
+                      <button class="btn secondary" type="button" data-action="enfocarZona" data-lat="${z.lat}" data-lng="${z.lng}" data-name="${esc(z.name)}">
+                        Ver
+                      </button>
+                    </div>
+                  `).join("")}
+                </div>
+              </section>
+            </div>
+          `;
+        }
+
+        if (page === "Calendario") {
+          body = `
+            <p>CALENDARIO</p>
+            <h1>Calendario</h1>
+
+            <div class="grid">
+              <section class="card">
+                ${calendar()}
+              </section>
+
+              <section class="card">
+                <h2>Eventos del ${fmt(selected)}</h2>
+
+                ${
+                  events
+                    .filter((e) => e.date === selected)
+                    .map(
+                      (e) => `
+                        <div class="item row">
+                          ${esc(e.text)}
+
+                          <button
+                            class="btn danger"
+                            data-action="deleteEvent"
+                            data-id="${e.id}"
+                          >
+                            Eliminar
+                          </button>
+                        </div>
+                      `
+                    )
+                    .join("") || "<p>No hay eventos registrados para este día.</p>"
+                }
+
+                <h2 style="margin-top:20px">Añadir recordatorio</h2>
+
+                <form id="eventForm" novalidate>
+                  <div class="field-box">
+                    <label for="eventText">Recordatorio *</label>
+                    <input
+                      id="eventText"
+                      name="text"
+                      placeholder="Ej. Aplicar fertilizante"
+                      required
+                      minlength="3"
+                      maxlength="120"
+                    />
+                    <span id="eventTextError" class="error-text"></span>
+                  </div>
+
+                  <div class="field-box">
+                    <label for="eventDate">Fecha *</label>
+                    <input
+                      id="eventDate"
+                      type="date"
+                      name="date"
+                      value="${selected}"
+                      required
+                    />
+                    <span id="eventDateError" class="error-text"></span>
+                  </div>
+
+                  <button class="btn" type="submit">Añadir evento</button>
+                </form>
+              </section>
+            </div>
+          `;
+        }
+
+        if (page === "Tareas") {
+          body = `
+            <p>TAREAS Y LABORES</p>
+            <h1>Tareas</h1>
+
+            <div class="card">
+              <h2>Agregar tarea</h2>
+
+              <form id="taskForm" novalidate>
+                <div class="form">
+                  <div class="field-box" style="flex:2">
+                    <label for="taskText">Descripción de la labor *</label>
+                    <input
+                      id="taskText"
+                      name="text"
+                      placeholder="Ej. Podar ramas secas"
+                      required
+                      minlength="3"
+                      maxlength="120"
+                    />
+                    <span id="taskTextError" class="error-text"></span>
+                  </div>
+
+                  <div class="field-box" style="flex:1">
+                    <label for="taskDate">Fecha programada *</label>
+                    <input
+                      id="taskDate"
+                      type="date"
+                      name="date"
+                      value="${today()}"
+                      required
+                    />
+                    <span id="taskDateError" class="error-text"></span>
+                  </div>
+
+                  <div class="field-box" style="flex:1">
+                    <label for="taskMinutes">Minutos estimados</label>
+                    <select id="taskMinutes" name="minutes">
+                      <option>10</option>
+                      <option>15</option>
+                      <option>20</option>
+                      <option>25</option>
+                      <option>30</option>
+                      <option>45</option>
+                      <option>60</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button class="btn" type="submit">Agregar tarea</button>
+              </form>
+
+              <h2 style="margin-top:24px">Listado de tareas</h2>
+
+              ${
+                tasks
+                  .sort(
+                    (a, b) =>
+                      Number(a.done) - Number(b.done) ||
+                      a.date.localeCompare(b.date)
+                  )
+                  .map(task)
+                  .join("") || "<p>No hay coincidencias.</p>"
+              }
+            </div>
+          `;
+        }
+
+        if (page === "Inventario") {
+          body = `
+            <h1>Inventario</h1>
+
+            <div class="card">
+              <p>Registra insumos, herramientas y cantidades disponibles.</p>
+
+              <form id="stockForm" novalidate>
+                <div class="form">
+                  <div class="field-box" style="flex:2">
+                    <label for="stockName">Nombre del insumo *</label>
+                    <input
+                      id="stockName"
+                      name="name"
+                      required
+                      minlength="2"
+                      maxlength="60"
+                      placeholder="Ej. Abono orgánico, Tijeras..."
+                    />
+                    <span id="stockNameError" class="error-text"></span>
+                  </div>
+
+                  <div class="field-box" style="flex:1">
+                    <label for="stockQty">Cantidad disponible *</label>
+                    <input
+                      id="stockQty"
+                      name="quantity"
+                      required
+                      type="number"
+                      min="0.1"
+                      step="any"
+                      placeholder="Cantidad"
+                    />
+                    <span id="stockQtyError" class="error-text"></span>
+                  </div>
+                </div>
+
+                <button class="btn" type="submit">Agregar al inventario</button>
+              </form>
+
+              <h2 style="margin-top:24px">Artículos registrados</h2>
+              ${(db.stock || [])
+                .filter((s) => matches(s.name))
+                .map(
+                  (s) => `
+                    <div class="item row">
+                      <span><strong>${esc(s.name)}</strong>: ${s.quantity} unidades/kg</span>
+
+                      <button
+                        class="btn danger"
+                        data-action="deleteStock"
+                        data-id="${s.id}"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  `
+                )
+                .join("") || "<p>Sin insumos registrados.</p>"}
+            </div>
+          `;
+        }
+
+        if (page === "Reportes") {
+          body = `
+            <h1>Reportes</h1>
+
+            <div class="stats">
+              <div class="stat">
+                Cultivos
+                <strong>${db.crops.length}</strong>
+              </div>
+
+              <div class="stat">
+                Salud media
+                <strong>
+                  ${
+                    db.crops.length
+                      ? Math.round(
+                          db.crops.reduce((a, c) => a + c.health, 0) /
+                          db.crops.length
+                        )
+                      : 0
+                  }%
+                </strong>
+              </div>
+
+              <div class="stat">
+                Tareas completadas
+                <strong>${db.tasks.filter((t) => t.done).length}</strong>
+              </div>
+
+              <div class="stat">
+                Humedad media
+                <strong>${average}%</strong>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:18px">
+              <h2>Exportación de datos</h2>
+              <p>Descarga un archivo JSON completo con toda la información de cultivos, zonas, coordenadas y labores.</p>
+              <button class="btn" data-action="export">
+                ⬇ Descargar datos JSON
+              </button>
+            </div>
+          `;
+        }
+
+        if (page === "Configuración") {
+          body = `
+            <h1>Configuración</h1>
+
+            <div class="card">
+              <h2>Datos del huerto</h2>
+              <p>
+                Los datos del huerto se guardan en la base de datos MySQL (Huerto360).
+              </p>
+
+              <div class="row" style="margin-top:14px; flex-wrap:wrap">
+                <button class="btn" data-action="export">
+                  Exportar copia JSON
+                </button>
+
+                <label class="btn secondary">
+                  Importar copia JSON
+                  <input
+                    id="importFile"
+                    type="file"
+                    accept="application/json"
+                    hidden
+                  >
+                </label>
+
+                <button class="btn danger" data-action="reset">
+                  Restablecer datos de ejemplo
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        $("view").innerHTML = body;
+
+        // Si estamos en la sección de Mapa, inicializamos Leaflet
+        if (page === "Mapa / Coordenadas") {
+          setTimeout(initHuertoMap, 50);
+        }
+      }
+
+      // Inicialización del Mapa de Leaflet con OpenStreetMap
+      function initHuertoMap() {
+        const container = $("huertoMapContainer");
+        if (!container) return;
+
+        const huertoLat = db.huerto_coords.lat;
+        const huertoLng = db.huerto_coords.lng;
+        const huertoRad = db.huerto_coords.radius;
+
+        if (typeof L === "undefined") {
+          // Fallback offline SVG si no hay conexión a internet
+          container.innerHTML = `
+            <div style="background:#e8f4ec; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px;">
+              <div style="font-size:38px; margin-bottom:8px;">🗺️</div>
+              <h3 style="margin:0 0 6px;">Mapa Simulado (Modo Local)</h3>
+              <p style="margin:0 0 12px; font-size:13px; color:#345;">
+                Coordenadas registradas: <b>${huertoLat.toFixed(6)}, ${huertoLng.toFixed(6)}</b><br>
+                Ubicación: ${esc(db.huerto_coords.address)}
+              </p>
+              <div style="background:#fff; border:1px solid #c2d8c9; border-radius:8px; padding:10px 18px; font-size:12px;">
+                ✓ 3 Zonas posicionadas: Invernadero, Exterior, Huerto Norte.<br>
+                (Conecta a internet para ver las teselas cartográficas de OpenStreetMap).
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        try {
+          if (mapInstance) {
+            mapInstance.remove();
+            mapInstance = null;
+          }
+
+          mapInstance = L.map("huertoMapContainer").setView([huertoLat, huertoLng], 16);
+
+          L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors | Huerto360'
+          }).addTo(mapInstance);
+
+          // Círculo perimetral del huerto
+          mapCircleHuerto = L.circle([huertoLat, huertoLng], {
+            color: "#167258",
+            fillColor: "#b9d96b",
+            fillOpacity: 0.25,
+            radius: huertoRad
+          }).addTo(mapInstance);
+
+          // Marcador central del huerto (arrastrable)
+          mapMarkerHuerto = L.marker([huertoLat, huertoLng], {
+            draggable: true
+          }).addTo(mapInstance);
+
+          mapMarkerHuerto.bindPopup(`
+            <div style="font-family:sans-serif">
+              <strong style="color:#103c2f;">📍 ${esc(db.huerto_coords.name)}</strong><br>
+              <span style="font-size:12px; color:#555;">${esc(db.huerto_coords.address)}</span><br>
+              <small style="color:#167258; font-weight:bold;">Arrastra este marcador o haz clic en el mapa para ajustar coordenadas.</small>
+            </div>
+          `).openPopup();
+
+          // Sincronizar coordenadas al arrastrar el pin
+          mapMarkerHuerto.on("dragend", function (e) {
+            const pos = e.target.getLatLng();
+            actualizarInputsCoordenadas(pos.lat, pos.lng);
+            if (mapCircleHuerto) mapCircleHuerto.setLatLng(pos);
+          });
+
+          // Clic en el mapa para posicionar el huerto
+          mapInstance.on("click", function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+            mapMarkerHuerto.setLatLng([lat, lng]);
+            if (mapCircleHuerto) mapCircleHuerto.setLatLng([lat, lng]);
+            actualizarInputsCoordenadas(lat, lng);
+          });
+
+          // Marcadores de las zonas del huerto
+          mapZoneMarkers = [];
+          db.zones.forEach((z) => {
+            const zMarker = L.circleMarker([z.lat, z.lng], {
+              radius: 9,
+              fillColor: "#2980b9",
+              color: "#ffffff",
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.9
+            }).addTo(mapInstance);
+
+            zMarker.bindPopup(`
+              <div style="font-family:sans-serif">
+                <b style="color:#2980b9;">🌱 Zona ${z.id}: ${esc(z.name)}</b><br>
+                <span>Humedad: <b>${z.humidity}%</b></span><br>
+                <span>Riego automático: ${z.auto ? "Activo" : "Manual"}</span><br>
+                <small>Coords: ${z.lat.toFixed(5)}, ${z.lng.toFixed(5)}</small>
+              </div>
+            `);
+            mapZoneMarkers.push(zMarker);
+          });
+
+          // Forzar redibujado de tamaño
+          setTimeout(() => mapInstance.invalidateSize(), 150);
+
+        } catch (err) {
+          console.error("Error al iniciar Leaflet:", err);
+        }
+      }
+
+      function actualizarInputsCoordenadas(lat, lng) {
+        if ($("coordLat")) $("coordLat").value = Number(lat).toFixed(6);
+        if ($("coordLng")) $("coordLng").value = Number(lng).toFixed(6);
+      }
+
+      // Eventos globales
+      document.addEventListener("click", async (e) => {
+        let b = e.target.closest("[data-page],[data-action]");
+
+        if (!b) return;
+
+        if (b.dataset.page) {
+          page = b.dataset.page;
+          query = "";
+          $("search").value = "";
+          render();
+          return;
+        }
+
+        let id = Number(b.dataset.id);
+        let action = b.dataset.action;
+
+        if (action === "day") {
+          selected = b.dataset.date;
+          render();
+          return;
+        }
+
+        if (action === "month") {
+          let d = new Date(selected + "T12:00:00");
+          d.setDate(1);
+          d.setMonth(d.getMonth() + Number(b.dataset.offset));
+
+          selected =
+            `${d.getFullYear()}-` +
+            `${String(d.getMonth() + 1).padStart(2, "0")}-01`;
+
+          render();
+          return;
+        }
+
+        if (action === "water") {
+          await guardar("regar", { id });
+          return;
+        }
+
+        if (action === "health") {
+          let c = db.crops.find((x) => x.id === id);
+          let n = prompt("Salud del cultivo (0 a 100):", c.health);
+
+          if (n === null) return;
+
+          if (
+            n.trim() === "" ||
+            !Number.isInteger(Number(n)) ||
+            Number(n) < 0 ||
+            Number(n) > 100
+          ) {
+            alert("Ingresa un número entero entre 0 y 100.");
+            return;
+          }
+
+          await guardar("salud", { id, health: Number(n) });
+          return;
+        }
+
+        if (action === "editTask") {
+          editing = id;
+          let t = db.tasks.find((x) => x.id === id);
+
+          $("editText").value = t.text;
+          $("editDate").value = t.date;
+          $("editPriority").value = t.minutes;
+          $("editTextError").textContent = "";
+          $("editDateError").textContent = "";
+          $("editDialog").showModal();
+          return;
+        }
+
+        if (action === "enfocarZona") {
+          const lat = parseFloat(b.dataset.lat);
+          const lng = parseFloat(b.dataset.lng);
+          if (mapInstance && !isNaN(lat) && !isNaN(lng)) {
+            mapInstance.flyTo([lat, lng], 17);
+          }
+          return;
+        }
+
+        if (
+          action === "deleteCrop" ||
+          action === "deleteTask" ||
+          action === "deleteEvent" ||
+          action === "deleteStock"
+        ) {
+          if (!confirm("¿Eliminar este registro?")) return;
+
+          let tabla = {
+            deleteCrop: "cultivo",
+            deleteTask: "tarea",
+            deleteEvent: "evento",
+            deleteStock: "inventario"
+          }[action];
+
+          await guardar("eliminar", { tabla, id });
+          return;
+        }
+
+        if (action === "export") {
+          let blob = new Blob([JSON.stringify(db, null, 2)], {
+            type: "application/json"
+          });
+
+          let url = URL.createObjectURL(blob);
+          let a = document.createElement("a");
+          a.href = url;
+          a.download = "huerto360-datos.json";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return;
+        }
+
+        if (action === "reset") {
+          if (!confirm("¿Restablecer todos los datos a valores iniciales?")) return;
+          await guardar("reiniciar");
+        }
+      });
+
+      // Manejadores de botones del mapa
+      document.addEventListener("click", (e) => {
+        if (e.target.id === "btnCentrarHuerto") {
+          if (mapInstance && db.huerto_coords) {
+            mapInstance.flyTo([db.huerto_coords.lat, db.huerto_coords.lng], 16);
+          }
+        }
+
+        if (e.target.id === "btnGpsHuerto") {
+          if (!navigator.geolocation) {
+            alert("Tu navegador no soporta geolocalización.");
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              const lat = pos.coords.latitude;
+              const lng = pos.coords.longitude;
+              actualizarInputsCoordenadas(lat, lng);
+              if (mapMarkerHuerto) mapMarkerHuerto.setLatLng([lat, lng]);
+              if (mapCircleHuerto) mapCircleHuerto.setLatLng([lat, lng]);
+              if (mapInstance) mapInstance.flyTo([lat, lng], 16);
+            },
+            (err) => alert("No se pudo obtener tu ubicación: " + err.message)
+          );
+        }
+      });
+
+      document.addEventListener("change", async (e) => {
+        let a = e.target.dataset.action;
+        let id = Number(e.target.dataset.id);
+
+        if (a === "auto") {
+          await guardar("riego_auto", { id, auto: e.target.checked });
+        }
+
+        if (a === "toggleTask") {
+          await guardar("alternar_tarea", { id, done: e.target.checked });
+        }
+
+        if (e.target.id === "importFile") {
+          let f = e.target.files[0];
+          if (!f) return;
+
+          f.text()
+            .then((t) => {
+              let v = JSON.parse(t);
+              if (
+                !["crops", "zones", "tasks", "events"].every((k) =>
+                  Array.isArray(v[k])
+                )
+              ) {
+                throw Error("Formato no válido");
+              }
+              return guardar("importar", { datos: v });
+            })
+            .catch(() => alert("No se pudo importar el archivo JSON."));
+        }
+      });
+
+      // =====================================================================
+      // VALIDACIÓN RIGUROSA DE FORMULARIOS EN HUERTO360
+      // =====================================================================
+      document.addEventListener("submit", async (e) => {
+        const f = e.target;
+
+        // Formulario Editar Tarea en Diálogo
+        if (f.id === "editForm") {
+          e.preventDefault();
+          const text = $("editText").value.trim();
+          const date = $("editDate").value;
+          const minutes = Number($("editPriority").value);
+
+          let valid = true;
+          if (text.length < 3) {
+            $("editTextError").textContent = "La descripción debe tener al menos 3 caracteres.";
+            $("editText").classList.add("input-error");
+            valid = false;
+          } else {
+            $("editTextError").textContent = "";
+            $("editText").classList.remove("input-error");
+          }
+
+          if (!date) {
+            $("editDateError").textContent = "Selecciona una fecha válida.";
+            $("editDate").classList.add("input-error");
+            valid = false;
+          } else {
+            $("editDateError").textContent = "";
+            $("editDate").classList.remove("input-error");
+          }
+
+          if (valid) {
+            $("editDialog").close();
+            await guardar("editar_tarea", { id: editing, text, date, minutes });
+          }
+          return;
+        }
+
+        // Formulario de Coordenadas del Huerto
+        if (f.id === "huertoCoordsForm") {
+          e.preventDefault();
+          const nameVal = $("coordNombre").value.trim();
+          const dirVal = $("coordDir").value.trim();
+          const latVal = parseFloat($("coordLat").value);
+          const lngVal = parseFloat($("coordLng").value);
+          const radVal = parseInt($("coordRadio").value, 10);
+
+          let valid = true;
+
+          if (nameVal.length < 3) {
+            $("coordNombreError").textContent = "El nombre del huerto debe tener al menos 3 caracteres.";
+            $("coordNombre").classList.add("input-error");
+            valid = false;
+          } else {
+            $("coordNombreError").textContent = "";
+            $("coordNombre").classList.remove("input-error");
+          }
+
+          if (dirVal.length < 5) {
+            $("coordDirError").textContent = "Ingresa una dirección o referencia más detallada (mínimo 5 caracteres).";
+            $("coordDir").classList.add("input-error");
+            valid = false;
+          } else {
+            $("coordDirError").textContent = "";
+            $("coordDir").classList.remove("input-error");
+          }
+
+          if (isNaN(latVal) || latVal < -90 || latVal > 90) {
+            $("coordLatError").textContent = "La latitud debe ser un número entre -90.0 y 90.0.";
+            $("coordLat").classList.add("input-error");
+            valid = false;
+          } else {
+            $("coordLatError").textContent = "";
+            $("coordLat").classList.remove("input-error");
+          }
+
+          if (isNaN(lngVal) || lngVal < -180 || lngVal > 180) {
+            $("coordLngError").textContent = "La longitud debe ser un número entre -180.0 y 180.0.";
+            $("coordLng").classList.add("input-error");
+            valid = false;
+          } else {
+            $("coordLngError").textContent = "";
+            $("coordLng").classList.remove("input-error");
+          }
+
+          if (isNaN(radVal) || radVal < 10 || radVal > 10000) {
+            $("coordRadioError").textContent = "El radio debe ser entre 10 y 10,000 metros.";
+            $("coordRadio").classList.add("input-error");
+            valid = false;
+          } else {
+            $("coordRadioError").textContent = "";
+            $("coordRadio").classList.remove("input-error");
+          }
+
+          if (!valid) return;
+
+          const exito = await guardar("guardar_coordenadas", {
+            name: nameVal,
+            address: dirVal,
+            lat: latVal,
+            lng: lngVal,
+            radius: radVal
+          });
+
+          if (exito && $("coordsNotice")) {
+            $("coordsNotice").textContent = "✓ Coordenadas guardadas exitosamente en la base de datos.";
+            $("coordsNotice").style.display = "block";
+            setTimeout(() => { if ($("coordsNotice")) $("coordsNotice").style.display = "none"; }, 4000);
+          }
+          return;
+        }
+
+        // Formulario de Cultivo
+        if (f.id === "cropForm") {
+          e.preventDefault();
+          const nameInput = $("cropName");
+          const nameVal = nameInput.value.trim();
+          const iconVal = $("cropIcon").value;
+
+          if (nameVal.length < 2) {
+            $("cropNameError").textContent = "Ingresa un nombre de cultivo válido (mínimo 2 letras).";
+            nameInput.classList.add("input-error");
+            nameInput.focus();
+            return;
+          }
+          $("cropNameError").textContent = "";
+          nameInput.classList.remove("input-error");
+
+          await guardar("crear_cultivo", { name: nameVal, icon: iconVal });
+          return;
+        }
+
+        // Formulario de Tarea
+        if (f.id === "taskForm") {
+          e.preventDefault();
+          const textInput = $("taskText");
+          const dateInput = $("taskDate");
+          const textVal = textInput.value.trim();
+          const dateVal = dateInput.value;
+          const minVal = Number($("taskMinutes").value);
+
+          let valid = true;
+          if (textVal.length < 3) {
+            $("taskTextError").textContent = "La descripción debe tener al menos 3 caracteres.";
+            textInput.classList.add("input-error");
+            valid = false;
+          } else {
+            $("taskTextError").textContent = "";
+            textInput.classList.remove("input-error");
+          }
+
+          if (!dateVal) {
+            $("taskDateError").textContent = "Selecciona una fecha programada.";
+            dateInput.classList.add("input-error");
+            valid = false;
+          } else {
+            $("taskDateError").textContent = "";
+            dateInput.classList.remove("input-error");
+          }
+
+          if (!valid) return;
+
+          await guardar("crear_tarea", { text: textVal, date: dateVal, minutes: minVal });
+          return;
+        }
+
+        // Formulario de Evento
+        if (f.id === "eventForm") {
+          e.preventDefault();
+          const textInput = $("eventText");
+          const dateInput = $("eventDate");
+          const textVal = textInput.value.trim();
+          const dateVal = dateInput.value;
+
+          let valid = true;
+          if (textVal.length < 3) {
+            $("eventTextError").textContent = "El recordatorio debe tener al menos 3 caracteres.";
+            textInput.classList.add("input-error");
+            valid = false;
+          } else {
+            $("eventTextError").textContent = "";
+            textInput.classList.remove("input-error");
+          }
+
+          if (!dateVal) {
+            $("eventDateError").textContent = "Selecciona una fecha válida.";
+            dateInput.classList.add("input-error");
+            valid = false;
+          } else {
+            $("eventDateError").textContent = "";
+            dateInput.classList.remove("input-error");
+          }
+
+          if (!valid) return;
+
+          selected = dateVal;
+          await guardar("crear_evento", { text: textVal, date: dateVal });
+          return;
+        }
+
+        // Formulario de Inventario
+        if (f.id === "stockForm") {
+          e.preventDefault();
+          const nameInput = $("stockName");
+          const qtyInput = $("stockQty");
+          const nameVal = nameInput.value.trim();
+          const qtyVal = Number(qtyInput.value);
+
+          let valid = true;
+          if (nameVal.length < 2) {
+            $("stockNameError").textContent = "Ingresa el nombre del insumo (mínimo 2 caracteres).";
+            nameInput.classList.add("input-error");
+            valid = false;
+          } else {
+            $("stockNameError").textContent = "";
+            nameInput.classList.remove("input-error");
+          }
+
+          if (isNaN(qtyVal) || qtyVal <= 0) {
+            $("stockQtyError").textContent = "La cantidad debe ser un número mayor a 0.";
+            qtyInput.classList.add("input-error");
+            valid = false;
+          } else {
+            $("stockQtyError").textContent = "";
+            qtyInput.classList.remove("input-error");
+          }
+
+          if (!valid) return;
+
+          await guardar("crear_inventario", { name: nameVal, quantity: qtyVal });
+        }
+      });
+
+      // Limpieza de errores en tiempo real al escribir
+      document.addEventListener("input", (e) => {
+        if (e.target.classList.contains("input-error")) {
+          e.target.classList.remove("input-error");
+        }
+      });
+
+      $("search").addEventListener("input", (e) => {
+        query = e.target.value;
+        render();
+      });
+
+      agregarBotonSalir();
+
+      (async () => {
+        try {
+          db = (await api("cargar")).datos;
+        } catch (error) {
+          alert(error.message);
+        }
+        render();
+      })();
+    </script>
+  </body>
+</html>

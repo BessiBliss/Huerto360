@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agro Map | Huerto360 - Transportista, Mapa y Rutas</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg">
+  <script src="js/transicion-animada.js"></script>
+
+  <!-- Leaflet CSS y JS para mapa interactivo de transportista y rutas de entrega -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #173c30;
+      background: #f6f2e7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 240px;
+      flex: none;
+      background: #103c2f;
+      color: #fff;
+      padding: 24px 14px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 0 10px 28px;
+    }
+
+    .logo small {
+      display: block;
+      font-size: 11px;
+      font-weight: normal;
+      color: #b9d96b;
+    }
+
+    .nav {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 5px;
+      text-align: left;
+      color: white;
+      background: none;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background .2s, color .2s;
+    }
+
+    .nav:hover,
+    .nav.active {
+      background: #ebca69;
+      color: #173c30;
+      font-weight: bold;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header {
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 4px 0;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin: 0 0 13px;
+    }
+
+    p,
+    .muted {
+      color: #667a6d;
+    }
+
+    .eyebrow {
+      color: #238063;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card,
+    .stat {
+      padding: 20px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(21, 59, 41, 0.08);
+    }
+
+    .card {
+      margin-bottom: 18px;
+    }
+
+    .stat span {
+      font-size: 13px;
+      color: #65776b;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 9px;
+      font-size: 25px;
+    }
+
+    .entry {
+      padding: 15px 0;
+      border-bottom: 1px solid #e9eee9;
+    }
+
+    .entry:last-child {
+      border: 0;
+    }
+
+    .entry .row {
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff0ce;
+      color: #70510e;
+    }
+
+    .badge.route {
+      background: #ffe3c2;
+      color: #b35900;
+    }
+
+    .badge.done {
+      background: #dcefe1;
+      color: #145b3f;
+    }
+
+    .badge.fail {
+      background: #fae3e0;
+      color: #913d36;
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #147357;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: filter .15s, transform .1s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.alt {
+      color: #15523d;
+      background: #e6f2e8;
+    }
+
+    .btn.alt:hover {
+      background: #d4ebd8;
+    }
+
+    .btn.red {
+      background: #a84941;
+    }
+
+    .btn.red:hover {
+      background: #8e3831;
+    }
+
+    .btn:hover {
+      filter: brightness(.93);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Validación y campos */
+    .field-box {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-box label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #173c30;
+      margin: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6e0d8;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+      background: white;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #147357;
+    }
+
+    .input-error {
+      border: 2px solid #a84941 !important;
+      background-color: #fdf3f2 !important;
+    }
+
+    .error-text {
+      color: #a84941;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    .empty {
+      padding: 15px;
+      background: #f4f7f2;
+      border-radius: 8px;
+    }
+
+    .search {
+      max-width: 270px;
+    }
+
+    /* Estilos del mapa de transportista */
+    #transportMapContainer {
+      height: 480px;
+      width: 100%;
+      border-radius: 12px;
+      border: 2px solid #d6e0d8;
+      overflow: hidden;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .route-stop-item {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #fdfcf9;
+      border: 1px solid #e7eee7;
+      margin-bottom: 10px;
+      transition: transform .15s, box-shadow .15s;
+    }
+
+    .route-stop-item:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      transform: translateY(-1px);
+    }
+
+    .route-stop-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #147357;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .route-stop-num.origin {
+      background: #2b7a3e;
+    }
+
+    .route-stop-num.done {
+      background: #84988e;
+    }
+
+    .route-stop-num.route {
+      background: #d97706;
+    }
+
+    dialog {
+      border: 0;
+      border-radius: 14px;
+      padding: 24px;
+      width: min(460px, 92vw);
+      box-shadow: 0 10px 40px rgba(0,0,0,.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(0,0,0,0.45);
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        display: block;
+      }
+
+      aside {
+        display: flex;
+        width: 100%;
+        padding: 10px;
+        overflow-x: auto;
+      }
+
+      .logo {
+        font-size: 16px;
+        white-space: nowrap;
+        margin: 10px 15px 0 4px;
+      }
+
+      .logo small {
+        display: none;
+      }
+
+      .nav {
+        width: auto;
+        white-space: nowrap;
+      }
+
+      main {
+        padding: 16px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside>
+      <div class="logo" style="display: flex; align-items: center; gap: 10px;">
+        <img src="assets/img/logo.jpg" alt="Agro Map" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; background: #fff; padding: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.25);">
+        <div>
+          <div style="font-size: 19px; line-height: 1.1; font-weight: 800;">AGRO<span style="color: #b9d96b;">MAP</span></div>
+          <small>Logística y Rutas</small>
+        </div>
+      </div>
+
+      <nav id="menu"></nav>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">LOGÍSTICA Y ENTREGAS</p>
+          <h1 id="title">Resumen</h1>
+        </div>
+
+        <strong>🚚 Transportista</strong>
+      </header>
+
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <!-- Diálogo para motivo de No Entrega con validación -->
+  <dialog id="failDialog">
+    <form id="failForm" method="dialog">
+      <h2 style="margin-top:0">Reportar entrega no realizada</h2>
+      <p style="font-size:13px; color:#5b7063">
+        Indica el motivo por el cual no fue posible entregar el pedido al cliente.
+      </p>
+
+      <div class="field-box">
+        <label for="failReason">Motivo de no entrega *</label>
+        <textarea
+          id="failReason"
+          required
+          minlength="5"
+          maxlength="500"
+          placeholder="Ej. El cliente no se encontraba en el domicilio, dirección inaccesible..."
+        ></textarea>
+        <span id="failReasonError" class="error-text"></span>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn alt" type="button" onclick="$('failDialog').close()">Cancelar</button>
+        <button class="btn red" type="submit">Guardar reporte</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Diálogo para editar coordenadas de entrega -->
+  <dialog id="coordsDialog">
+    <form id="coordsForm" method="dialog">
+      <h2 style="margin-top:0">Georreferenciar entrega</h2>
+      <p id="coordsDialogDesc" style="font-size:13px; color:#5b7063">
+        Actualiza las coordenadas GPS del punto de entrega.
+      </p>
+
+      <input type="hidden" id="coordDeliveryId" />
+
+      <div class="row">
+        <div class="field-box" style="flex:1">
+          <label for="deliveryLat">Latitud (-90 a 90) *</label>
+          <input id="deliveryLat" type="number" step="0.000001" min="-90" max="90" required />
+          <span id="deliveryLatError" class="error-text"></span>
+        </div>
+
+        <div class="field-box" style="flex:1">
+          <label for="deliveryLng">Longitud (-180 a 180) *</label>
+          <input id="deliveryLng" type="number" step="0.000001" min="-180" max="180" required />
+          <span id="deliveryLngError" class="error-text"></span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn alt" type="button" onclick="$('coordsDialog').close()">Cancelar</button>
+        <button class="btn" type="submit">Guardar ubicación</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/huerto360-api.js"></script>
+  <script>
+    const api = (accion, datos) =>
+      apiLlamar("api/transportista.php", accion, datos);
+
+    const today = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+
+    let db = {
+      deliveries: [],
+      incidents: [],
+      huertoLocation: {
+        name: "Huerto360 Almacén Central",
+        address: "Valle del Mezquital, Mixquiahuala, Hgo",
+        lat: 20.229440,
+        lng: -99.215500
+      }
+    };
+
+    let page = "Resumen";
+    let filter = "";
+    let failActiveDeliveryId = null;
+    let transportMap = null;
+    let transportRouteLine = null;
+    let transportMarkers = [];
+
+    const $ = id => document.getElementById(id);
+
+    // Envía la acción al servidor y vuelve a pintar con los datos que devuelve la base
+    async function guardar(accion, datos) {
+      try {
+        db = (await api(accion, datos)).datos;
+        render();
+        return true;
+      } catch (error) {
+        alert(error.message);
+        return false;
+      }
+    }
+
+    const esc = value =>
+      String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[ch]);
+
+    const fmtDate = value =>
+      new Date(value + "T12:00:00").toLocaleDateString("es-MX", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+
+    const fmtTime = value =>
+      value
+        ? new Date(value).toLocaleString("es-MX", {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "—";
+
+    const matches = item =>
+      `${item.client} ${item.address} ${item.crop}`
+        .toLocaleLowerCase()
+        .includes(filter.toLocaleLowerCase());
+
+    // Cálculo de distancia geográfica (Haversine) en km entre dos coordenadas
+    function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Radio de la Tierra en km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function deliveryCard(item) {
+      const badge =
+        item.status === "Entregada"
+          ? "done"
+          : item.status === "En ruta"
+            ? "route"
+            : item.status === "No entregada"
+              ? "fail"
+              : "";
+
+      return `
+        <article class="entry">
+          <div class="row">
+            <strong>
+              Pedido #${item.id} · ${esc(item.client)}
+            </strong>
+
+            <span class="badge ${badge}">
+              ${item.status}
+            </span>
+          </div>
+
+          <p>
+            📍 ${esc(item.address)}<br>
+            📦 ${esc(item.crop)} · ${item.amount} kg<br>
+            📅 ${fmtDate(item.date)}
+          </p>
+
+          ${
+            item.note
+              ? `<p class="muted">
+                   Observación: ${esc(item.note)}
+                 </p>`
+              : ""
+          }
+
+          ${
+            item.deliveredAt
+              ? `<p class="muted">
+                   Actualizado: ${fmtTime(item.deliveredAt)}
+                 </p>`
+              : ""
+          }
+
+          <div class="actions">
+            ${
+              item.status === "Pendiente"
+                ? `<button
+                     class="btn alt"
+                     data-action="start"
+                     data-id="${item.id}"
+                   >
+                     ▶ Iniciar ruta
+                   </button>`
+                : ""
+            }
+
+            ${
+              item.status === "En ruta"
+                ? `<button
+                     class="btn"
+                     data-action="deliver"
+                     data-id="${item.id}"
+                   >
+                     ✓ Confirmar entrega
+                   </button>
+
+                   <button
+                     class="btn red"
+                     data-action="fail"
+                     data-id="${item.id}"
+                   >
+                     ✕ No entregada
+                   </button>`
+                : ""
+            }
+
+            <button
+              class="btn alt"
+              data-action="verEnMapaRuta"
+              data-id="${item.id}"
+            >
+              🗺️ Ver en Mapa y Ruta
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const pages = [
+        "Resumen",
+        "Mis entregas",
+        "Mapa y Rutas",
+        "Incidencias",
+        "Historial"
+      ];
+
+      const icons = ["⌂", "🚚", "🗺️", "⚠", "▤"];
+
+      $("menu").innerHTML = pages.map((name, i) => `
+        <button
+          class="nav ${name === page ? "active" : ""}"
+          data-page="${name}"
+        >
+          ${icons[i]} ${name}
+        </button>
+      `).join("");
+
+      $("title").textContent = page;
+
+      const pendingDeliveries = db.deliveries.filter(x => x.status === "Pendiente");
+      const routeDeliveries = db.deliveries.filter(x => x.status === "En ruta");
+      const doneDeliveries = db.deliveries.filter(x => x.status === "Entregada");
+      const activeDeliveries = db.deliveries.filter(x => x.status === "Pendiente" || x.status === "En ruta");
+
+      // Calcular estadísticas de ruta para el transportista
+      const huerto = db.huertoLocation || { lat: 20.229440, lng: -99.215500 };
+      let distTotalKm = 0;
+      let lastPoint = [huerto.lat, huerto.lng];
+      activeDeliveries.forEach(d => {
+        if (d.lat && d.lng) {
+          distTotalKm += calcularDistanciaKm(lastPoint[0], lastPoint[1], d.lat, d.lng);
+          lastPoint = [d.lat, d.lng];
+        }
+      });
+      // Retorno al huerto
+      if (activeDeliveries.length > 0) {
+        distTotalKm += calcularDistanciaKm(lastPoint[0], lastPoint[1], huerto.lat, huerto.lng);
+      }
+      const tiempoEstMinutos = Math.round((distTotalKm / 35) * 60) + (activeDeliveries.length * 10);
+
+      let html = "";
+
+      if (page === "Resumen") {
+        html = `
+          <p>
+            Estas son tus entregas programadas para hoy,
+            ${fmtDate(today())}.
+          </p>
+
+          <div class="stats">
+            <div class="stat">
+              <span>Asignadas</span>
+              <strong>${db.deliveries.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Pendientes</span>
+              <strong>${pendingDeliveries.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>En ruta</span>
+              <strong>${routeDeliveries.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Entregadas</span>
+              <strong>${doneDeliveries.length}</strong>
+            </div>
+          </div>
+
+          <!-- Banner de Ruta Activa -->
+          <section class="card" style="background: linear-gradient(135deg, #fefae0, #f8f1de); border:1px solid #ebd9b5; margin-bottom:18px;">
+            <div class="row">
+              <div>
+                <span class="badge" style="background:#147357; color:white;">🗺️ Mapa y Rutas del Transportista</span>
+                <h3 style="margin:6px 0 3px;">Ruta de Distribución Optimizada</h3>
+                <p style="margin:0; font-size:13px; color:#405b4b;">
+                  📍 ${activeDeliveries.length} paradas activas · <b>${distTotalKm.toFixed(1)} km</b> de recorrido total · ~<b>${tiempoEstMinutos} min</b> estimados.
+                </p>
+              </div>
+              <button class="btn" data-page="Mapa y Rutas">
+                Abrir Mapa y Rutas →
+              </button>
+            </div>
+          </section>
+
+          <div class="grid">
+            <section class="card">
+              <h2>Próximas entregas</h2>
+
+              ${
+                activeDeliveries
+                  .slice(0, 3)
+                  .map(deliveryCard)
+                  .join("") ||
+                `<p class="empty">
+                   No tienes entregas pendientes.
+                 </p>`
+              }
+            </section>
+
+            <section class="card">
+              <h2>Resumen de carga</h2>
+
+              <p>
+                Mercancía asignada:
+                <b>
+                  ${activeDeliveries.reduce((sum, x) => sum + x.amount, 0)} kg
+                </b>
+              </p>
+
+              <p>
+                Incidencias registradas:
+                <b>${db.incidents.length}</b>
+              </p>
+
+              <button class="btn" data-action="goDeliveries">
+                Ver todas las entregas
+              </button>
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Mis entregas") {
+        html = `
+          <div class="card">
+            <div class="row">
+              <h2>Entregas asignadas</h2>
+
+              <input
+                class="search"
+                id="search"
+                placeholder="Buscar cliente o cultivo"
+                value="${esc(filter)}"
+                aria-label="Buscar entregas"
+              >
+            </div>
+
+            <div id="deliveryList">
+              ${
+                db.deliveries
+                  .filter(matches)
+                  .filter(
+                    x =>
+                      x.status !== "Entregada" &&
+                      x.status !== "No entregada"
+                  )
+                  .map(deliveryCard)
+                  .join("") ||
+                `<p class="empty">
+                   No hay entregas que coincidan con la búsqueda.
+                 </p>`
+              }
+            </div>
+          </div>
+        `;
+      }
+
+      if (page === "Mapa y Rutas") {
+        html = `
+          <p class="eyebrow">SISTEMA CARTOGRÁFICO DE DISTRIBUCIÓN</p>
+          <h1>Mapa y Rutas para el Transportista</h1>
+          <p>Itinerario de reparto georreferenciado, cálculo de kilometraje, puntos de parada y navegación GPS en tiempo real.</p>
+
+          <div class="stats">
+            <div class="stat">
+              <span>Paradas Activas</span>
+              <strong>${activeDeliveries.length}</strong>
+            </div>
+
+            <div class="stat">
+              <span>Distancia Estimada</span>
+              <strong>${distTotalKm.toFixed(1)} km</strong>
+            </div>
+
+            <div class="stat">
+              <span>Tiempo Estimado</span>
+              <strong>~${tiempoEstMinutos} min</strong>
+            </div>
+
+            <div class="stat">
+              <span>Carga a Distribuir</span>
+              <strong>${activeDeliveries.reduce((sum, x) => sum + x.amount, 0)} kg</strong>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px; padding:14px 20px;">
+            <div class="row" style="flex-wrap:wrap">
+              <div class="row" style="gap:8px">
+                ${
+                  pendingDeliveries.length > 0
+                    ? `<button class="btn" id="btnIniciarRutaCompleta" type="button">
+                         ▶ Iniciar Toda la Ruta (${pendingDeliveries.length} pendientes)
+                       </button>`
+                    : `<span class="badge route">🚚 Ruta en progreso</span>`
+                }
+                <button class="btn alt" id="btnFitRuta" type="button">
+                  🔍 Ver Recorrido Completo
+                </button>
+                <button class="btn alt" id="btnGpsTransportista" type="button">
+                  🧭 Mi Ubicación GPS
+                </button>
+              </div>
+
+              <div>
+                <button class="btn secondary" id="btnGoogleMapsRuta" type="button">
+                  🌐 Abrir en Google Maps
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns: 1.5fr 1fr; align-items:start;">
+            <!-- Contenedor del Mapa interactivo -->
+            <section class="card">
+              <div class="row">
+                <h2 style="margin:0">Mapa Interactivo de Entregas</h2>
+                <small style="color:#527063">Trazo secuencial de ruta logística</small>
+              </div>
+
+              <div id="transportMapContainer"></div>
+
+              <div class="row" style="margin-top:12px; font-size:12px; color:#5b776a; flex-wrap:wrap">
+                <span>🟢 Salida: Huerto360</span>
+                <span>🔵 Pendiente</span>
+                <span>🟠 En Ruta</span>
+                <span>⚪ Entregada</span>
+              </div>
+            </section>
+
+            <!-- Itinerario Paso a Paso de la Ruta -->
+            <section class="card">
+              <h2>Itinerario Paso a Paso</h2>
+              <p style="font-size:13px; color:#527063">
+                Secuencia de entregas sugerida para optimizar tiempo y combustible:
+              </p>
+
+              <!-- Parada 0: Origen Huerto -->
+              <div class="route-stop-item" style="border-left:4px solid #147357">
+                <div class="route-stop-num origin">0</div>
+                <div style="flex:1">
+                  <strong style="color:#147357;">🌾 Punto de Partida: ${esc(huerto.name)}</strong>
+                  <p style="margin:2px 0; font-size:12px;">${esc(huerto.address)}</p>
+                  <small style="color:#527063">Carga de mercancía y salida de vehículo</small>
+                </div>
+              </div>
+
+              <!-- Lista de Paradas de Entrega -->
+              ${
+                db.deliveries.length === 0
+                  ? `<p class="empty">No hay pedidos asignados en este momento.</p>`
+                  : db.deliveries
+                      .map((item, idx) => {
+                        const isDone = item.status === "Entregada";
+                        const isRoute = item.status === "En ruta";
+                        const isFail = item.status === "No entregada";
+                        const numClass = isDone ? "done" : isRoute ? "route" : "";
+                        const stopBadge = isDone ? "badge done" : isRoute ? "badge route" : isFail ? "badge fail" : "badge";
+
+                        return `
+                          <div class="route-stop-item" style="border-left:4px solid ${isDone ? '#145b3f' : isRoute ? '#d97706' : '#2980b9'}">
+                            <div class="route-stop-num ${numClass}">
+                              ${idx + 1}
+                            </div>
+                            <div style="flex:1">
+                              <div class="row">
+                                <strong>Pedido #${item.id} · ${esc(item.client)}</strong>
+                                <span class="${stopBadge}">${item.status}</span>
+                              </div>
+
+                              <p style="margin:4px 0 6px; font-size:12px;">
+                                📍 ${esc(item.address)}<br>
+                                📦 ${esc(item.crop)} · <b>${item.amount} kg</b>
+                              </p>
+
+                              <div class="actions" style="margin-top:6px">
+                                ${
+                                  item.status === "Pendiente"
+                                    ? `<button class="btn alt" style="padding:6px 10px; font-size:12px" data-action="start" data-id="${item.id}">
+                                         ▶ Tomar entrega
+                                       </button>`
+                                    : ""
+                                }
+                                ${
+                                  item.status === "En ruta"
+                                    ? `<button class="btn" style="padding:6px 10px; font-size:12px" data-action="deliver" data-id="${item.id}">
+                                         ✓ Entregada
+                                       </button>
+                                       <button class="btn red" style="padding:6px 10px; font-size:12px" data-action="fail" data-id="${item.id}">
+                                         ✕ No entregada
+                                       </button>`
+                                    : ""
+                                }
+
+                                <button class="btn secondary" style="padding:6px 10px; font-size:12px" data-action="centrarEnMapa" data-lat="${item.lat}" data-lng="${item.lng}">
+                                  🔍 Ver en mapa
+                                </button>
+
+                                <button class="btn alt" style="padding:6px 10px; font-size:12px" data-action="editarCoordenadas" data-id="${item.id}" data-lat="${item.lat}" data-lng="${item.lng}" data-client="${esc(item.client)}">
+                                  ✏️ GPS
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join("")
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Incidencias") {
+        html = `
+          <div class="grid">
+            <section class="card">
+              <h2>Reportar incidencia de transporte</h2>
+              <p style="font-size:13px; color:#5b7063">
+                Registra retrasos viales, averías mecánicas o problemas con la entrega.
+              </p>
+
+              <form id="incidentForm" novalidate>
+                <div class="field-box">
+                  <label for="incidentOrder">Entrega / Pedido afectado *</label>
+                  <select id="incidentOrder" name="order" required>
+                    <option value="" disabled selected>Selecciona el pedido afectado</option>
+                    ${db.deliveries.map(x => `
+                      <option value="${x.id}">
+                        #${x.id} · ${esc(x.client)} (${esc(x.crop)})
+                      </option>
+                    `).join("")}
+                  </select>
+                  <span id="incidentOrderError" class="error-text"></span>
+                </div>
+
+                <div class="field-box">
+                  <label for="incidentType">Tipo de incidencia *</label>
+                  <select id="incidentType" name="type" required>
+                    <option>Retraso</option>
+                    <option>Vehículo</option>
+                    <option>Producto dañado</option>
+                    <option>Dirección incorrecta</option>
+                    <option>Otro</option>
+                  </select>
+                </div>
+
+                <div class="field-box">
+                  <label for="incidentDetails">Descripción de lo ocurrido *</label>
+                  <textarea
+                    id="incidentDetails"
+                    name="details"
+                    required
+                    minlength="5"
+                    maxlength="400"
+                    placeholder="Describe detalladamente el motivo de la incidencia..."
+                  ></textarea>
+                  <span id="incidentDetailsError" class="error-text"></span>
+                </div>
+
+                <button class="btn red" type="submit" style="margin-top:8px">
+                  ⚠ Guardar incidencia
+                </button>
+              </form>
+            </section>
+
+            <section class="card">
+              <h2>Reportes realizados</h2>
+
+              ${
+                [...db.incidents]
+                  .reverse()
+                  .map(x => `
+                    <div class="entry">
+                      <strong>
+                        #${x.order} · ${esc(x.type)}
+                      </strong>
+
+                      <p>${esc(x.details)}</p>
+
+                      <span class="muted">
+                        ${fmtTime(x.createdAt)}
+                      </span>
+                    </div>
+                  `)
+                  .join("") ||
+                `<p class="empty">
+                   Todavía no hay incidencias registradas.
+                 </p>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      if (page === "Historial") {
+        html = `
+          <div class="card">
+            <h2>Historial de entregas finalizadas</h2>
+
+            ${
+              db.deliveries
+                .filter(
+                  x =>
+                    x.status === "Entregada" ||
+                    x.status === "No entregada"
+                )
+                .map(deliveryCard)
+                .join("") ||
+              `<p class="empty">
+                 Aún no hay entregas finalizadas.
+               </p>`
+            }
+          </div>
+        `;
+      }
+
+      $("content").innerHTML = html;
+
+      // Inicializar Leaflet si estamos en Mapa y Rutas
+      if (page === "Mapa y Rutas") {
+        setTimeout(initTransportMap, 50);
+      }
+    }
+
+    // Inicialización del Mapa de Rutas de Transportista con Leaflet
+    function initTransportMap() {
+      const container = $("transportMapContainer");
+      if (!container) return;
+
+      const huerto = db.huertoLocation || { lat: 20.229440, lng: -99.215500 };
+
+      if (typeof L === "undefined") {
+        container.innerHTML = `
+          <div style="background:#eef6f0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px;">
+            <div style="font-size:38px; margin-bottom:8px;">🚚🗺️</div>
+            <h3 style="margin:0 0 6px;">Mapa de Rutas (Modo Local)</h3>
+            <p style="margin:0 0 12px; font-size:13px; color:#345;">
+              Origen: <b>${esc(huerto.name)}</b> (${huerto.lat.toFixed(5)}, ${huerto.lng.toFixed(5)})<br>
+              Paradas activas: <b>${db.deliveries.length} entregas programadas</b>
+            </p>
+            <div style="background:#fff; border:1px solid #c2d8c9; border-radius:8px; padding:10px 18px; font-size:12px;">
+              Visualización de ruta activa. Conéctate a internet para ver las capas de satélite/callejero.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        if (transportMap) {
+          transportMap.remove();
+          transportMap = null;
+        }
+
+        transportMap = L.map("transportMapContainer").setView([huerto.lat, huerto.lng], 13);
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '© OpenStreetMap contributors | Huerto360 Logística'
+        }).addTo(transportMap);
+
+        // Marcador del Huerto (Origen)
+        const huertoMarker = L.marker([huerto.lat, huerto.lng], {
+          title: huerto.name
+        }).addTo(transportMap);
+
+        huertoMarker.bindPopup(`
+          <div style="font-family:sans-serif">
+            <strong style="color:#103c2f;">🌾 ${esc(huerto.name)}</strong><br>
+            <span style="font-size:12px; color:#555;">${esc(huerto.address)}</span><br>
+            <span class="badge done" style="margin-top:4px">Punto de Salida</span>
+          </div>
+        `).openPopup();
+
+        // Puntos para la polilínea de ruta
+        const routePoints = [[huerto.lat, huerto.lng]];
+        transportMarkers = [huertoMarker];
+
+        // Añadir cada entrega al mapa
+        db.deliveries.forEach((d, idx) => {
+          if (!d.lat || !d.lng) return;
+
+          routePoints.push([d.lat, d.lng]);
+
+          // Color según estado
+          const color = d.status === "Entregada"
+            ? "#27ae60"
+            : d.status === "En ruta"
+              ? "#e67e22"
+              : d.status === "No entregada"
+                ? "#c0392b"
+                : "#2980b9";
+
+          const marker = L.circleMarker([d.lat, d.lng], {
+            radius: 11,
+            fillColor: color,
+            color: "#ffffff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.95
+          }).addTo(transportMap);
+
+          marker.bindPopup(`
+            <div style="font-family:sans-serif; min-width:180px">
+              <strong style="color:${color};">#${idx + 1} · ${esc(d.client)}</strong><br>
+              <span style="font-size:12px;">📍 ${esc(d.address)}</span><br>
+              <span style="font-size:12px;">📦 ${esc(d.crop)} (${d.amount} kg)</span><br>
+              <div style="margin-top:6px">
+                <span class="badge" style="background:${color}; color:white">${d.status}</span>
+              </div>
+              <div style="margin-top:8px">
+                <a href="https://www.google.com/maps/dir/?api=1&origin=${huerto.lat},${huerto.lng}&destination=${d.lat},${d.lng}" target="_blank" style="font-size:12px; color:#147357; font-weight:bold; text-decoration:none;">
+                  🧭 Navegar con Google Maps →
+                </a>
+              </div>
+            </div>
+          `);
+
+          transportMarkers.push(marker);
+        });
+
+        // Trazar línea de ruta conectando los puntos
+        if (routePoints.length > 1) {
+          transportRouteLine = L.polyline(routePoints, {
+            color: "#147357",
+            weight: 4,
+            opacity: 0.8,
+            dashArray: "8, 8",
+            lineJoin: "round"
+          }).addTo(transportMap);
+
+          // Ajustar zoom para abarcar todo el recorrido
+          transportMap.fitBounds(L.latLngBounds(routePoints), { padding: [40, 40] });
+        }
+
+        setTimeout(() => transportMap.invalidateSize(), 150);
+
+      } catch (err) {
+        console.error("Error al iniciar mapa de transportista:", err);
+      }
+    }
+
+    // =====================================================================
+    // MANEJADORES DE CLICS Y ACCIONES
+    // =====================================================================
+    document.addEventListener("click", async event => {
+      const button = event.target.closest("[data-page],[data-action]");
+      if (!button) return;
+
+      if (button.dataset.page) {
+        page = button.dataset.page;
+        filter = "";
+        render();
+        return;
+      }
+
+      const action = button.dataset.action;
+
+      if (action === "goDeliveries") {
+        page = "Mis entregas";
+        render();
+        return;
+      }
+
+      if (action === "start") {
+        guardar("iniciar", { id: Number(button.dataset.id) });
+        return;
+      }
+
+      if (action === "deliver") {
+        guardar("entregar", { id: Number(button.dataset.id) });
+        return;
+      }
+
+      if (action === "fail") {
+        failActiveDeliveryId = Number(button.dataset.id);
+        $("failReason").value = "";
+        $("failReasonError").textContent = "";
+        $("failReason").classList.remove("input-error");
+        $("failDialog").showModal();
+        return;
+      }
+
+      if (action === "verEnMapaRuta") {
+        const id = Number(button.dataset.id);
+        page = "Mapa y Rutas";
+        render();
+        setTimeout(() => {
+          const item = db.deliveries.find(x => x.id === id);
+          if (item && item.lat && item.lng && transportMap) {
+            transportMap.flyTo([item.lat, item.lng], 16);
+          }
+        }, 200);
+        return;
+      }
+
+      if (action === "centrarEnMapa") {
+        const lat = parseFloat(button.dataset.lat);
+        const lng = parseFloat(button.dataset.lng);
+        if (transportMap && !isNaN(lat) && !isNaN(lng)) {
+          transportMap.flyTo([lat, lng], 16);
+        }
+        return;
+      }
+
+      if (action === "editarCoordenadas") {
+        const id = Number(button.dataset.id);
+        const lat = parseFloat(button.dataset.lat) || 20.229440;
+        const lng = parseFloat(button.dataset.lng) || -99.215500;
+        const client = button.dataset.client || "";
+
+        $("coordDeliveryId").value = id;
+        $("deliveryLat").value = lat.toFixed(6);
+        $("deliveryLng").value = lng.toFixed(6);
+        $("coordsDialogDesc").textContent = `Ajustar posición GPS para el cliente: ${client}`;
+        $("deliveryLatError").textContent = "";
+        $("deliveryLngError").textContent = "";
+        $("coordsDialog").showModal();
+        return;
+      }
+    });
+
+    // Botones de la barra de herramientas del Mapa
+    document.addEventListener("click", e => {
+      if (e.target.id === "btnIniciarRutaCompleta") {
+        guardar("iniciar_ruta_completa", {});
+        return;
+      }
+
+      if (e.target.id === "btnFitRuta") {
+        if (transportMap && transportMarkers.length > 0) {
+          const group = L.featureGroup(transportMarkers);
+          transportMap.fitBounds(group.getBounds(), { padding: [40, 40] });
+        }
+      }
+
+      if (e.target.id === "btnGpsTransportista") {
+        if (!navigator.geolocation) {
+          alert("Tu dispositivo no soporta geolocalización.");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            if (transportMap) {
+              L.marker([lat, lng], { title: "Mi ubicación GPS" })
+                .addTo(transportMap)
+                .bindPopup("<b>📍 Tu ubicación actual</b>")
+                .openPopup();
+              transportMap.flyTo([lat, lng], 16);
+            }
+          },
+          err => alert("No se pudo obtener el GPS: " + err.message)
+        );
+      }
+
+      if (e.target.id === "btnGoogleMapsRuta") {
+        const huerto = db.huertoLocation || { lat: 20.229440, lng: -99.215500 };
+        const active = db.deliveries.filter(x => x.status === "Pendiente" || x.status === "En ruta");
+        if (active.length === 0) {
+          window.open(`https://www.google.com/maps/search/?api=1&query=${huerto.lat},${huerto.lng}`, "_blank");
+          return;
+        }
+        const lastStop = active[active.length - 1];
+        const waypoints = active.slice(0, active.length - 1).map(x => `${x.lat},${x.lng}`).join("|");
+        let gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${huerto.lat},${huerto.lng}&destination=${lastStop.lat},${lastStop.lng}`;
+        if (waypoints) {
+          gmapsUrl += `&waypoints=${encodeURIComponent(waypoints)}`;
+        }
+        window.open(gmapsUrl, "_blank");
+      }
+    });
+
+    // =====================================================================
+    // VALIDACIÓN RIGUROSA DE FORMULARIOS EN TRANSPORTISTA
+    // =====================================================================
+    document.addEventListener("submit", async event => {
+      const f = event.target;
+
+      // Formulario de Reporte de Incidencias
+      if (f.id === "incidentForm") {
+        event.preventDefault();
+        const orderSelect = $("incidentOrder");
+        const detailsText = $("incidentDetails");
+        const typeSelect = $("incidentType");
+
+        let valid = true;
+        if (!orderSelect.value) {
+          $("incidentOrderError").textContent = "Debes seleccionar la entrega afectada.";
+          orderSelect.classList.add("input-error");
+          valid = false;
+        } else {
+          $("incidentOrderError").textContent = "";
+          orderSelect.classList.remove("input-error");
+        }
+
+        if (detailsText.value.trim().length < 5) {
+          $("incidentDetailsError").textContent = "Por favor explica los detalles (mínimo 5 caracteres).";
+          detailsText.classList.add("input-error");
+          valid = false;
+        } else {
+          $("incidentDetailsError").textContent = "";
+          detailsText.classList.remove("input-error");
+        }
+
+        if (!valid) return;
+
+        const ok = await guardar("incidencia", {
+          order: Number(orderSelect.value),
+          type: typeSelect.value,
+          details: detailsText.value.trim()
+        });
+
+        if (ok) {
+          alert("✓ Incidencia guardada con éxito.");
+          f.reset();
+        }
+        return;
+      }
+
+      // Formulario de Motivo de No Entrega
+      if (f.id === "failForm") {
+        event.preventDefault();
+        const reasonInput = $("failReason");
+        const val = reasonInput.value.trim();
+
+        if (val.length < 5) {
+          $("failReasonError").textContent = "Ingresa un motivo descriptivo (mínimo 5 caracteres).";
+          reasonInput.classList.add("input-error");
+          return;
+        }
+
+        $("failDialog").close();
+        await guardar("fallar", { id: failActiveDeliveryId, note: val });
+        return;
+      }
+
+      // Formulario de Ajuste de Coordenadas de Entrega
+      if (f.id === "coordsForm") {
+        event.preventDefault();
+        const id = Number($("coordDeliveryId").value);
+        const lat = parseFloat($("deliveryLat").value);
+        const lng = parseFloat($("deliveryLng").value);
+
+        let valid = true;
+        if (isNaN(lat) || lat < -90 || lat > 90) {
+          $("deliveryLatError").textContent = "Latitud inválida (-90 a 90).";
+          $("deliveryLat").classList.add("input-error");
+          valid = false;
+        } else {
+          $("deliveryLatError").textContent = "";
+          $("deliveryLat").classList.remove("input-error");
+        }
+
+        if (isNaN(lng) || lng < -180 || lng > 180) {
+          $("deliveryLngError").textContent = "Longitud inválida (-180 a 180).";
+          $("deliveryLng").classList.add("input-error");
+          valid = false;
+        } else {
+          $("deliveryLngError").textContent = "";
+          $("deliveryLng").classList.remove("input-error");
+        }
+
+        if (!valid) return;
+
+        $("coordsDialog").close();
+        await guardar("actualizar_coordenadas", { id, lat, lng });
+      }
+    });
+
+    // Limpieza de estilos de error al teclear
+    document.addEventListener("input", e => {
+      if (e.target.classList.contains("input-error")) {
+        e.target.classList.remove("input-error");
+      }
+    });
+
+    document.addEventListener("input", event => {
+      if (event.target.id === "search") {
+        filter = event.target.value;
+        const list = $("deliveryList");
+        if (list) {
+          list.innerHTML =
+            db.deliveries
+              .filter(matches)
+              .filter(
+                x =>
+                  x.status !== "Entregada" &&
+                  x.status !== "No entregada"
+              )
+              .map(deliveryCard)
+              .join("") ||
+            `<p class="empty">No hay entregas que coincidan con la búsqueda.</p>`;
+        }
+      }
+    });
+
+    agregarBotonSalir();
+
+    (async () => {
+      try {
+        db = (await api("cargar")).datos;
+      } catch (error) {
+        alert(error.message);
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
